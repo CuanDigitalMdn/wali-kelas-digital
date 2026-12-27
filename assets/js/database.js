@@ -1,10 +1,9 @@
 
 const DB_NAME = "WaliKelasDigitalDB";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance = null;
 
-// Membuka atau membuat database
 function openDatabase() {
   if (dbInstance) {
     return Promise.resolve(dbInstance);
@@ -16,17 +15,42 @@ function openDatabase() {
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
 
-      // Data siswa
-      if (!db.objectStoreNames.contains("students")) {
-        const store = db.createObjectStore("students", {
+      // Data kelas
+      if (!db.objectStoreNames.contains("classes")) {
+        const store = db.createObjectStore("classes", {
           keyPath: "id"
         });
 
-        store.createIndex("classId", "classId", {
+        store.createIndex("name", "name", {
           unique: false
         });
 
-        store.createIndex("nis", "nis", {
+        store.createIndex("academicYear", "academicYear", {
+          unique: false
+        });
+      }
+
+      // Data siswa
+      let studentStore;
+
+      if (!db.objectStoreNames.contains("students")) {
+        studentStore = db.createObjectStore("students", {
+          keyPath: "id"
+        });
+
+        studentStore.createIndex("classId", "classId", {
+          unique: false
+        });
+
+        studentStore.createIndex("nis", "nis", {
+          unique: false
+        });
+      } else {
+        studentStore = request.transaction.objectStore("students");
+      }
+
+      if (!studentStore.indexNames.contains("nisn")) {
+        studentStore.createIndex("nisn", "nisn", {
           unique: false
         });
       }
@@ -88,21 +112,16 @@ function openDatabase() {
       resolve(dbInstance);
     };
 
-    request.onerror = () => {
-      reject(request.error);
-    };
+    request.onerror = () => reject(request.error);
   });
 }
 
-// Menyimpan atau memperbarui data
 async function saveRecord(storeName, data) {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, "readwrite");
-    const store = transaction.objectStore(storeName);
-
-    store.put(data);
+    transaction.objectStore(storeName).put(data);
 
     transaction.oncomplete = () => resolve(true);
     transaction.onerror = () => reject(transaction.error);
@@ -110,7 +129,6 @@ async function saveRecord(storeName, data) {
   });
 }
 
-// Mengambil seluruh data
 async function getAllRecords(storeName) {
   const db = await openDatabase();
 
@@ -123,7 +141,6 @@ async function getAllRecords(storeName) {
   });
 }
 
-// Mengambil satu data berdasarkan ID
 async function getRecord(storeName, id) {
   const db = await openDatabase();
 
@@ -136,21 +153,19 @@ async function getRecord(storeName, id) {
   });
 }
 
-// Menghapus satu data
 async function deleteRecord(storeName, id) {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, "readwrite");
-
     transaction.objectStore(storeName).delete(id);
 
     transaction.oncomplete = () => resolve(true);
     transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
   });
 }
 
-// Antarmuka fungsi database untuk file lain
 window.WKDDatabase = {
   openDatabase,
   saveRecord,
