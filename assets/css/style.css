@@ -207,3 +207,199 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==============================
+   MODUL DATA KELAS DAN SISWA
+============================== */
+
+.module-section {
+  display: none;
+  margin-top: 25px;
+}
+
+.module-section.active {
+  display: block;
+}
+
+.module-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.module-header h2 {
+  color: #163b70;
+  margin-bottom: 6px;
+}
+
+.module-header p {
+  color: #718096;
+  font-size: 13px;
+}
+
+.btn-primary {
+  background: #087ac2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #163b70;
+}
+
+.btn-secondary {
+  background: #e8eef6;
+  color: #163b70;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.data-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+  margin-bottom: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #40516a;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #087ac2;
+  box-shadow: 0 0 0 3px rgba(8,122,194,.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  width: 100%;
+  max-width: 350px;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  outline: none;
+  margin-bottom: 18px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 13px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.data-table th {
+  color: #163b70;
+  background: #f5f8fc;
+}
+
+.data-table td {
+  color: #40516a;
+}
+
+.btn-edit,
+.btn-delete {
+  border: none;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.btn-edit {
+  background: #e7f2ff;
+  color: #087ac2;
+}
+
+.btn-delete {
+  background: #feecec;
+  color: #dc2626;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: #8793a5;
+  font-size: 13px;
+}
+
+.form-note {
+  color: #718096;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .module-header {
+    align-items: flex-start;
+  }
+
+  .module-header .btn-primary {
+    width: 100%;
+  }
+
+  .data-card {
+    padding: 16px;
+  }
+}
+
