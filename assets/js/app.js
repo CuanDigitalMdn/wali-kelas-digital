@@ -2,6 +2,7 @@
 const connectionStatus = document.getElementById("connectionStatus");
 const syncIndicator = document.getElementById("syncIndicator");
 
+// Memeriksa koneksi internet
 function updateConnection() {
   if (navigator.onLine) {
     connectionStatus.textContent = "Perangkat terhubung ke internet";
@@ -17,6 +18,7 @@ window.addEventListener("offline", updateConnection);
 
 updateConnection();
 
+// Mendaftarkan Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -27,3 +29,18 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+// Membuat dan membuka database lokal
+async function initializeLocalDatabase() {
+  try {
+    await WKDDatabase.openDatabase();
+
+    console.log("Database lokal berhasil dibuat!");
+    console.log("WaliKelasDigitalDB siap digunakan.");
+
+  } catch (error) {
+    console.error("Database gagal dibuat:", error);
+  }
+}
+
+initializeLocalDatabase();
