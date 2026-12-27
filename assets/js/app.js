@@ -44,33 +44,3 @@ async function initializeLocalDatabase() {
 }
 
 initializeLocalDatabase();
-
-async function testLocalDatabase() {
-  try {
-    const testData = {
-      id: "TEST-001",
-      nis: "999001",
-      name: "Siswa Uji Coba",
-      classId: "KELAS-001"
-    };
-
-    await WKDDatabase.saveRecord("students", testData);
-
-    const hasil = await WKDDatabase.getRecord(
-      "students",
-      "TEST-001"
-    );
-
-    console.log("Uji simpan berhasil:", hasil);
-
-    await WKDDatabase.deleteRecord("students", "TEST-001");
-
-    console.log("Uji hapus berhasil.");
-
-  } catch (error) {
-    console.error("Pengujian database gagal:", error);
-  }
-}
-
-testLocalDatabase();
-
