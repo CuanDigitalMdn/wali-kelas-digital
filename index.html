@@ -44,17 +44,28 @@
         </div>
 
         <div class="sync-area">
+
+          <div class="sync-status">
+            <span id="connectionIndicator" class="status-dot"></span>
+            <span id="connectionText">Memeriksa koneksi...</span>
+          </div>
+
           <button
             id="syncButton"
             class="btn-primary"
             onclick="jalankanSinkronisasi()"
-        >
+          >
             🔄 Sinkronkan Data
           </button>
 
           <small id="syncInfo">Sinkronisasi belum dilakukan</small>
+
+          <div class="sync-details">
+            <small>Kelas tersimpan: <strong id="syncTotalClasses">0</strong></small>
+            <small>Siswa tersimpan: <strong id="syncTotalStudents">0</strong></small>
+          </div>
         </div>
-      </section>
+
 
       <section class="class-info">
         <div>
