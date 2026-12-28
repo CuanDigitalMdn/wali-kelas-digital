@@ -195,11 +195,42 @@ async function simpanDataKelasPusat(dataKelas) {
   return jumlahTersimpan;
 }
 
+// Menyimpan data siswa dari Google Spreadsheet
+async function simpanDataSiswaPusat(dataSiswa) {
+  if (!Array.isArray(dataSiswa)) {
+    throw new Error("Format data siswa tidak valid.");
+  }
+
+  let jumlahTersimpan = 0;
+
+  for (const item of dataSiswa) {
+    const dataLokal = {
+      id: item.ID,
+      nisn: item.NISN || "",
+      nis: item.NIS || "",
+      name: item.Nama || "",
+      gender: item["Jenis Kelamin"] || "",
+      birthDate: item["Tanggal Lahir"] || "",
+      classId: item.Kelas || "",
+      createdAt: item["Tanggal Dibuat"] || "",
+      updatedAt: item["Terakhir Diubah"] || ""
+    };
+
+    if (!dataLokal.id) continue;
+
+    await saveRecord("students", dataLokal);
+    jumlahTersimpan++;
+  }
+
+  return jumlahTersimpan;
+}
+
 window.WKDDatabase = {
   openDatabase,
   saveRecord,
   getAllRecords,
   getRecord,
   deleteRecord,
-  simpanDataKelasPusat
+  simpanDataKelasPusat,
+  simpanDataSiswaPusat
 };
