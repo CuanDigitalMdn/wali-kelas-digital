@@ -623,3 +623,98 @@ async function mulaiAutentikasi() {
 
 mulaiAutentikasi();
 
+// Sinkronisasi data awal dari Google Spreadsheet
+async function sinkronisasiDataAwal() {
+  try {
+    const token = sessionStorage.getItem("WKD_TOKEN");
+
+    if (!token) {
+      throw new Error("Sesi login tidak ditemukan.");
+    }
+
+    if (!navigator.onLine) {
+      throw new Error("Perangkat sedang offline.");
+    }
+
+    // Lindungi perubahan lokal yang belum disinkronkan
+    const antrean = await WKDDatabase.getAllRecords("syncQueue");
+
+    if (antrean.length > 0) {
+      throw new Error(
+        "Masih ada antrean sinkronisasi. Selesaikan antrean terlebih dahulu."
+      );
+    }
+
+    console.log("Mengambil data dari server...");
+
+    const response = await fetch(WKD_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        aksi: "ambil_data_awal",
+        token: token
+      })
+    });
+
+    const hasil = await response.json();
+
+    if (!response.ok || !hasil.berhasil) {
+      throw new Error(hasil.pesan || "Gagal mengambil data server.");
+    }
+
+    const kelasPusat = hasil.data.kelas || [];
+    const siswaPusat = hasil.data.siswa || [];
+
+    // Simpan data kelas terlebih dahulu
+    const jumlahKelas =
+      await WKDDatabase.simpanDataKelasPusat(kelasPusat);
+
+    // Periksa hubungan siswa dengan kelas
+    const kelasLokal = await WKDDatabase.getAllRecords("classes");
+
+    const daftarIdKelas = new Set(
+      kelasLokal.map(item => String(item.id))
+    );
+
+    const siswaValid = siswaPusat.filter(item =>
+      item.ID &&
+      item.Kelas &&
+      daftarIdKelas.has(String(item.Kelas))
+    );
+
+    const siswaTidakValid = siswaPusat.length - siswaValid.length;
+
+    // Simpan siswa yang memiliki kelas valid
+    const jumlahSiswa =
+      await WKDDatabase.simpanDataSiswaPusat(siswaValid);
+
+    // Catat waktu sinkronisasi
+    await WKDDatabase.saveRecord("settings", {
+      key: "lastSyncAt",
+      value: new Date().toISOString()
+    });
+
+    // Perbarui tampilan
+    await renderClasses();
+    await renderStudents();
+
+    console.log("SINKRONISASI SELESAI", {
+      kelasDariServer: kelasPusat.length,
+      kelasTersimpan: jumlahKelas,
+      siswaDariServer: siswaPusat.length,
+      siswaTersimpan: jumlahSiswa,
+      siswaTidakValid: siswaTidakValid
+    });
+
+    return true;
+
+  } catch (error) {
+    console.error("SINKRONISASI GAGAL:", error);
+    alert("Sinkronisasi gagal: " + error.message);
+
+    return false;
+  }
+}
+
