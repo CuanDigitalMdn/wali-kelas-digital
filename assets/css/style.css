@@ -403,3 +403,120 @@ footer {
   }
 }
 
+/* =================================
+   LOGIN WALI KELAS DIGITAL
+================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #123b70, #087ac2);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  padding: 36px;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.18);
+}
+
+.login-logo {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #123b70;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.login-card h1 {
+  text-align: center;
+  font-size: 24px;
+  color: #123b70;
+  margin-bottom: 6px;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+.password-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-password {
+  min-width: 48px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 8px;
+  background: #123b70;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-login:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.login-message {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.login-footer {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 28px;
+}
+
+.profile-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-logout {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 25px 20px;
+  }
+}
