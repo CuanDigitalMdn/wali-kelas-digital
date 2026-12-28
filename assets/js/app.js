@@ -718,3 +718,36 @@ async function sinkronisasiDataAwal() {
   }
 }
 
+
+// Tombol sinkronisasi dashboard
+async function jalankanSinkronisasi() {
+  const tombol = document.getElementById("syncButton");
+  const informasi = document.getElementById("syncInfo");
+
+  if (tombol.disabled) return;
+
+  tombol.disabled = true;
+  tombol.textContent = "⏳ Menyinkronkan...";
+  informasi.textContent = "Mengambil data dari server...";
+
+  try {
+    const berhasil = await sinkronisasiDataAwal();
+
+    if (berhasil) {
+      const waktu = new Date().toLocaleString("id-ID");
+
+      informasi.textContent = "Terakhir sinkron: " + waktu;
+      tombol.textContent = "✓ Sinkronisasi Selesai";
+    } else {
+      informasi.textContent = "Sinkronisasi gagal. Silakan coba lagi.";
+      tombol.textContent = "🔄 Coba Sinkronisasi Lagi";
+    }
+  } catch (error) {
+    informasi.textContent = "Sinkronisasi gagal.";
+    tombol.textContent = "🔄 Coba Sinkronisasi Lagi";
+    console.error(error);
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
