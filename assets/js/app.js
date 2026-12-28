@@ -371,8 +371,6 @@ async function initializeLocalDatabase() {
   }
 }
 
-initializeLocalDatabase();
-
 // ======================================
 // 13. SERVICE WORKER
 // ======================================
@@ -387,3 +385,241 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+
+// ======================================
+// 14. SISTEM LOGIN DAN KEAMANAN SESI
+// ======================================
+
+const WKD_API_URL =
+  "https://wali-kelas-api.cuandigitalmdn2025.workers.dev";
+
+const WKD_TOKEN_KEY = "WKD_TOKEN";
+const WKD_EXPIRY_KEY = "WKD_EXPIRES_AT";
+
+let aplikasiSudahDibuka = false;
+let sedangMemeriksaSesi = false;
+
+// Tampilkan halaman login
+function tampilkanLogin(pesan = "") {
+  document.getElementById("loginPage").style.display = "flex";
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("loginMessage").textContent = pesan;
+}
+
+// Tampilkan aplikasi setelah login
+async function bukaAplikasi(data = {}) {
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+
+  if (data.nama) {
+    document.getElementById("profileName").textContent = data.nama;
+  }
+
+  if (!aplikasiSudahDibuka) {
+    aplikasiSudahDibuka = true;
+    await initializeLocalDatabase();
+  }
+}
+
+// Hapus sesi lokal
+function hapusSesiLokal() {
+  sessionStorage.removeItem(WKD_TOKEN_KEY);
+  sessionStorage.removeItem(WKD_EXPIRY_KEY);
+}
+
+// Memeriksa sesi ke server
+async function periksaSesi() {
+  const token = sessionStorage.getItem(WKD_TOKEN_KEY);
+
+  if (!token) {
+    tampilkanLogin();
+    return false;
+  }
+
+  if (!navigator.onLine) {
+    const expiry = Number(
+      sessionStorage.getItem(WKD_EXPIRY_KEY)
+    );
+
+    if (expiry && Date.now() < expiry) {
+      await bukaAplikasi();
+      return true;
+    }
+
+    tampilkanLogin("Hubungkan internet untuk memeriksa sesi login.");
+    return false;
+  }
+
+  try {
+    const response = await fetch(WKD_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        aksi: "validasi_sesi",
+        token: token
+      })
+    });
+
+    const hasil = await response.json();
+
+    if (hasil.valid === true) {
+      await bukaAplikasi();
+      return true;
+    }
+
+    hapusSesiLokal();
+    tampilkanLogin("Sesi berakhir. Silakan login kembali.");
+    return false;
+
+  } catch (error) {
+    console.error("Pemeriksaan sesi gagal:", error);
+
+    const expiry = Number(
+      sessionStorage.getItem(WKD_EXPIRY_KEY)
+    );
+
+    if (!navigator.onLine && expiry && Date.now() < expiry) {
+      await bukaAplikasi();
+      return true;
+    }
+
+    tampilkanLogin("Tidak dapat menghubungi server. Periksa koneksi internet.");
+    return false;
+  }
+}
+
+// Proses login
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const passwordInput = document.getElementById("loginPassword");
+  const password = passwordInput.value;
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("loginMessage");
+
+  button.disabled = true;
+  button.textContent = "Memeriksa akun...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(WKD_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        aksi: "login",
+        email: email,
+        password: password,
+        perangkat: navigator.userAgent
+      })
+    });
+
+    const hasil = await response.json();
+
+    if (!hasil.berhasil || !hasil.token) {
+      message.textContent = hasil.pesan || "Email atau password salah.";
+      return;
+    }
+
+    sessionStorage.setItem(WKD_TOKEN_KEY, hasil.token);
+
+    if (hasil.waktuKedaluwarsa) {
+      const expiry = Date.parse(hasil.waktuKedaluwarsa);
+
+      if (!Number.isNaN(expiry)) {
+        sessionStorage.setItem(WKD_EXPIRY_KEY, String(expiry));
+      }
+    }
+
+    passwordInput.value = "";
+
+    document.getElementById("profileName").textContent =
+      hasil.nama || "Administrator";
+
+    await bukaAplikasi(hasil);
+
+    console.log("Login berhasil.");
+
+  } catch (error) {
+    console.error("Login gagal:", error);
+    message.textContent = "Server tidak dapat dihubungi. Periksa internet.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Masuk ke Aplikasi";
+  }
+});
+
+// Tombol lihat/sembunyikan password
+document.getElementById("togglePassword").addEventListener("click", () => {
+  const input = document.getElementById("loginPassword");
+  const button = document.getElementById("togglePassword");
+
+  const terlihat = input.type === "password";
+
+  input.type = terlihat ? "text" : "password";
+  button.textContent = terlihat ? "🙈" : "👁";
+  button.setAttribute(
+    "aria-label",
+    terlihat ? "Sembunyikan password" : "Lihat password"
+  );
+});
+
+// Proses logout
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const token = sessionStorage.getItem(WKD_TOKEN_KEY);
+
+  if (!confirm("Apakah Anda yakin ingin keluar dari aplikasi?")) {
+    return;
+  }
+
+  if (token && navigator.onLine) {
+    try {
+      await fetch(WKD_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          aksi: "logout",
+          token: token
+        })
+      });
+    } catch (error) {
+      console.error("Logout server gagal:", error);
+    }
+  }
+
+  hapusSesiLokal();
+  aplikasiSudahDibuka = false;
+
+  document.getElementById("loginForm").reset();
+  tampilkanLogin("Anda telah keluar dari aplikasi.");
+});
+
+// Jika koneksi kembali, periksa sesi ke server
+window.addEventListener("online", async () => {
+  if (sessionStorage.getItem(WKD_TOKEN_KEY)) {
+    await periksaSesi();
+  }
+});
+
+// Inisialisasi autentikasi
+async function mulaiAutentikasi() {
+  if (sedangMemeriksaSesi) return;
+
+  sedangMemeriksaSesi = true;
+
+  try {
+    await periksaSesi();
+  } finally {
+    sedangMemeriksaSesi = false;
+  }
+}
+
+mulaiAutentikasi();
+
