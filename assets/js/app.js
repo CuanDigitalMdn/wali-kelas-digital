@@ -800,3 +800,52 @@ async function inisialisasiPanelSinkronisasi() {
 
 inisialisasiPanelSinkronisasi();
 
+// ======================================
+// PANEL STATUS SINKRONISASI
+// ======================================
+
+window.perbaruiStatusKoneksi = function () {
+  const indikator = document.getElementById("connectionIndicator");
+  const teks = document.getElementById("connectionText");
+
+  if (!indikator || !teks) return;
+
+  const online = navigator.onLine;
+
+  indikator.classList.toggle("online", online);
+  indikator.classList.toggle("offline", !online);
+
+  teks.textContent = online ? "Online" : "Offline";
+};
+
+window.perbaruiJumlahDataLokal = async function () {
+  const kelas = await WKDDatabase.getAllRecords("classes");
+  const siswa = await WKDDatabase.getAllRecords("students");
+
+  document.getElementById("syncTotalClasses").textContent = kelas.length;
+  document.getElementById("syncTotalStudents").textContent = siswa.length;
+};
+
+window.tampilkanSinkronisasiTerakhir = async function () {
+  const pengaturan = await WKDDatabase.getRecord("settings", "lastSyncAt");
+  const informasi = document.getElementById("syncInfo");
+
+  if (!informasi) return;
+
+  informasi.textContent = pengaturan?.value
+    ? "Terakhir sinkron: " + new Date(pengaturan.value).toLocaleString("id-ID")
+    : "Sinkronisasi belum dilakukan";
+};
+
+window.inisialisasiPanelSinkronisasi = async function () {
+  window.perbaruiStatusKoneksi();
+  await window.perbaruiJumlahDataLokal();
+  await window.tampilkanSinkronisasiTerakhir();
+
+  window.addEventListener("online", window.perbaruiStatusKoneksi);
+  window.addEventListener("offline", window.perbaruiStatusKoneksi);
+};
+
+window.inisialisasiPanelSinkronisasi();
+
+
