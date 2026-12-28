@@ -520,3 +520,39 @@ footer {
     padding: 25px 20px;
   }
 }
+
+
+/* Area sinkronisasi dashboard */
+.sync-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sync-area small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+#syncButton {
+  white-space: nowrap;
+}
+
+#syncButton:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .welcome {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .sync-area {
+    align-items: flex-start;
+    width: 100%;
+  }
+}
