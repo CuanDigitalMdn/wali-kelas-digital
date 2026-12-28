@@ -13,7 +13,7 @@
 </head>
 
 <body>
-
+  <div id="appShell" style="display:none;">
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">WK</div>
@@ -23,7 +23,12 @@
       </div>
     </div>
 
-    <button class="profile">Admin</button>
+    <div class="profile-area">
+  <span id="profileName">Admin</span>
+  <button id="logoutButton" class="btn-logout" type="button">
+    Keluar
+  </button>
+</div>
   </header>
 
   <main class="container">
@@ -323,9 +328,60 @@
   <footer>
     Wali Kelas Digital © 2026
   </footer>
+  </div>
 
   <script src="./assets/js/database.js"></script>
   <script src="./assets/js/app.js"></script>
 
 </body>
+  
+  <!-- HALAMAN LOGIN -->
+<section id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">WK</div>
+
+    <h1>Wali Kelas Digital</h1>
+    <p class="login-subtitle">Smart Attendance & Class Management</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginEmail">Email Administrator</label>
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="Masukkan email"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" id="togglePassword"
+            class="toggle-password" aria-label="Lihat password">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <p id="loginMessage" class="login-message" role="alert"></p>
+
+      <button type="submit" id="loginButton" class="btn-login">
+        Masuk ke Aplikasi
+      </button>
+    </form>
+
+    <div class="login-footer">
+      Sistem Administrasi Wali Kelas
+    </div>
+  </div>
+</section>
 </html>
