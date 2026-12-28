@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "wali-kelas-digital-v2";
+const CACHE_NAME = "wali-kelas-digital-v3";
 
 const APP_FILES = [
   "./",
@@ -12,7 +12,7 @@ const APP_FILES = [
   "./assets/icons/icon-512.png"
 ];
 
-// Memasang cache aplikasi
+// Memasang cache baru
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -22,7 +22,7 @@ self.addEventListener("install", event => {
   self.skipWaiting();
 });
 
-// Mengaktifkan versi cache terbaru
+// Menghapus cache lama
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -40,7 +40,7 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
-// Menangani permintaan file aplikasi
+// Mengambil file terbaru dari server untuk halaman dan kode aplikasi
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
@@ -48,29 +48,51 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
+  const file = url.pathname;
+
+  const filePenting =
+    file.endsWith(".html") ||
+    file.endsWith(".js") ||
+    file.endsWith(".css");
+
+  if (filePenting) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache =>
+                cache.put(event.request, copy)
+              )
+            );
+          }
+
+          return response;
+        })
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+
+          if (cached) return cached;
+
+          if (event.request.mode === "navigate") {
+            return caches.match("./index.html");
+          }
+
+          return Response.error();
+        })
+    );
+
+    return;
+  }
+
+  // File gambar dan aset lainnya menggunakan cache terlebih dahulu
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
 
-      return fetch(event.request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-
-          event.waitUntil(
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put(event.request, copy)
-            )
-          );
-        }
-
-        return response;
-      });
-    }).catch(() => {
-      if (event.request.mode === "navigate") {
-        return caches.match("./index.html");
-      }
-
-      return Response.error();
+      return fetch(event.request);
     })
   );
 });
