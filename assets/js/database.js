@@ -166,10 +166,40 @@ async function deleteRecord(storeName, id) {
   });
 }
 
+// Menyimpan data kelas dari Google Spreadsheet
+async function simpanDataKelasPusat(dataKelas) {
+  if (!Array.isArray(dataKelas)) {
+    throw new Error("Format data kelas tidak valid.");
+  }
+
+  let jumlahTersimpan = 0;
+
+  for (const item of dataKelas) {
+    const dataLokal = {
+      id: item.ID,
+      name: item.Nama || "",
+      grade: item.Tingkat || "",
+      major: item.Jurusan || "",
+      academicYear: item["Tahun Ajaran"] || "",
+      homeroomTeacher: item["Guru Wali Kelas"] || "",
+      createdAt: item["Tanggal Dibuat"] || "",
+      updatedAt: item["Terakhir Diubah"] || ""
+    };
+
+    if (!dataLokal.id) continue;
+
+    await saveRecord("classes", dataLokal);
+    jumlahTersimpan++;
+  }
+
+  return jumlahTersimpan;
+}
+
 window.WKDDatabase = {
   openDatabase,
   saveRecord,
   getAllRecords,
   getRecord,
-  deleteRecord
+  deleteRecord,
+  simpanDataKelasPusat
 };
