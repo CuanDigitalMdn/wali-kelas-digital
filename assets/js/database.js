@@ -4,6 +4,10 @@ const DB_VERSION = 2;
 
 let dbInstance = null;
 
+// ==========================================
+// MEMBUKA DATABASE
+// ==========================================
+
 function openDatabase() {
   if (dbInstance) {
     return Promise.resolve(dbInstance);
@@ -14,23 +18,21 @@ function openDatabase() {
 
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
+      const transaction = event.target.transaction;
 
-      // Data kelas
+      // DATA KELAS
       if (!db.objectStoreNames.contains("classes")) {
         const store = db.createObjectStore("classes", {
           keyPath: "id"
         });
 
-        store.createIndex("name", "name", {
-          unique: false
-        });
-
+        store.createIndex("name", "name", { unique: false });
         store.createIndex("academicYear", "academicYear", {
           unique: false
         });
       }
 
-      // Data siswa
+      // DATA SISWA
       let studentStore;
 
       if (!db.objectStoreNames.contains("students")) {
@@ -46,7 +48,7 @@ function openDatabase() {
           unique: false
         });
       } else {
-        studentStore = request.transaction.objectStore("students");
+        studentStore = transaction.objectStore("students");
       }
 
       if (!studentStore.indexNames.contains("nisn")) {
@@ -55,7 +57,7 @@ function openDatabase() {
         });
       }
 
-      // Data absensi
+      // DATA ABSENSI
       if (!db.objectStoreNames.contains("attendance")) {
         const store = db.createObjectStore("attendance", {
           keyPath: "id"
@@ -78,7 +80,7 @@ function openDatabase() {
         });
       }
 
-      // Antrean sinkronisasi
+      // ANTREAN SINKRONISASI
       if (!db.objectStoreNames.contains("syncQueue")) {
         const store = db.createObjectStore("syncQueue", {
           keyPath: "id"
@@ -93,7 +95,7 @@ function openDatabase() {
         });
       }
 
-      // Pengaturan aplikasi
+      // PENGATURAN
       if (!db.objectStoreNames.contains("settings")) {
         db.createObjectStore("settings", {
           keyPath: "key"
@@ -116,18 +118,75 @@ function openDatabase() {
   });
 }
 
-async function saveRecord(storeName, data) {
+// ==========================================
+// MENYIMPAN DATA LOKAL + ANTREAN
+// ==========================================
+
+async function saveRecord(storeName, data, options = {}) {
+  if (!data || !data.id) {
+    throw new Error("Data harus memiliki ID.");
+  }
+
   const db = await openDatabase();
 
+  const perluSinkronisasi =
+    options.sync !== false &&
+    ["classes", "students"].includes(storeName);
+
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, "readwrite");
+    const namaStore = perluSinkronisasi
+      ? [storeName, "syncQueue"]
+      : [storeName];
+
+    const transaction = db.transaction(namaStore, "readwrite");
+
     transaction.objectStore(storeName).put(data);
 
+    if (perluSinkronisasi) {
+      const waktuSekarang = new Date().toISOString();
+      const queueId = `${storeName}:${data.id}`;
+      const queueStore = transaction.objectStore("syncQueue");
+
+      const requestQueue = queueStore.get(queueId);
+
+      requestQueue.onsuccess = () => {
+        const antreanLama = requestQueue.result;
+
+        queueStore.put({
+          id: queueId,
+          entityType: storeName,
+          recordId: data.id,
+          action: "upsert",
+          payload: data,
+          status: "pending",
+          attempts: antreanLama
+            ? antreanLama.attempts || 0
+            : 0,
+          createdAt: antreanLama
+            ? antreanLama.createdAt
+            : waktuSekarang,
+          updatedAt: waktuSekarang
+        });
+      };
+    }
+
     transaction.oncomplete = () => resolve(true);
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
+
+    transaction.onerror = () => {
+      reject(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      reject(transaction.error || new Error(
+        "Penyimpanan data dibatalkan."
+      ));
+    };
   });
 }
+
+// ==========================================
+// MEMBACA DATA
+// ==========================================
 
 async function getAllRecords(storeName) {
   const db = await openDatabase();
@@ -153,6 +212,11 @@ async function getRecord(storeName, id) {
   });
 }
 
+// ==========================================
+// MENGHAPUS DATA LOKAL
+// CATATAN: PENGHAPUSAN FISIK BELUM DISINKRONKAN
+// ==========================================
+
 async function deleteRecord(storeName, id) {
   const db = await openDatabase();
 
@@ -166,7 +230,29 @@ async function deleteRecord(storeName, id) {
   });
 }
 
-// Menyimpan data kelas dari Google Spreadsheet
+// ==========================================
+// MENYIMPAN DATA DARI SERVER
+// TIDAK MEMBUAT ANTREAN BARU
+// ==========================================
+
+async function simpanDataPusat(storeName, dataLokal) {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, "readwrite");
+
+    transaction.objectStore(storeName).put(dataLokal);
+
+    transaction.oncomplete = () => resolve(true);
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+// ==========================================
+// IMPOR DATA KELAS DARI GOOGLE SPREADSHEET
+// ==========================================
+
 async function simpanDataKelasPusat(dataKelas) {
   if (!Array.isArray(dataKelas)) {
     throw new Error("Format data kelas tidak valid.");
@@ -188,14 +274,17 @@ async function simpanDataKelasPusat(dataKelas) {
 
     if (!dataLokal.id) continue;
 
-    await saveRecord("classes", dataLokal);
+    await simpanDataPusat("classes", dataLokal);
     jumlahTersimpan++;
   }
 
   return jumlahTersimpan;
 }
 
-// Menyimpan data siswa dari Google Spreadsheet
+// ==========================================
+// IMPOR DATA SISWA DARI GOOGLE SPREADSHEET
+// ==========================================
+
 async function simpanDataSiswaPusat(dataSiswa) {
   if (!Array.isArray(dataSiswa)) {
     throw new Error("Format data siswa tidak valid.");
@@ -218,12 +307,16 @@ async function simpanDataSiswaPusat(dataSiswa) {
 
     if (!dataLokal.id) continue;
 
-    await saveRecord("students", dataLokal);
+    await simpanDataPusat("students", dataLokal);
     jumlahTersimpan++;
   }
 
   return jumlahTersimpan;
 }
+
+// ==========================================
+// FUNGSI YANG DAPAT DIAKSES APP.JS
+// ==========================================
 
 window.WKDDatabase = {
   openDatabase,
