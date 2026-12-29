@@ -1,4 +1,8 @@
 
+/* =========================================
+   DASAR APLIKASI
+========================================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -9,7 +13,22 @@ body {
   font-family: Arial, sans-serif;
   background: #f3f6fb;
   color: #263449;
+  min-height: 100vh;
 }
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =========================================
+   HEADER
+========================================= */
 
 .topbar {
   background: #163b70;
@@ -18,12 +37,14 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .brand-icon {
@@ -32,6 +53,7 @@ body {
   font-weight: bold;
   padding: 12px;
   border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .brand h2 {
@@ -43,30 +65,46 @@ body {
   opacity: .8;
 }
 
-.profile {
-  padding: 9px 18px;
-  border: 0;
-  border-radius: 20px;
-  background: white;
-  color: #163b70;
+.profile-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#profileName {
+  font-size: 13px;
+}
+
+.btn-logout {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #dc2626;
+  color: white;
   font-weight: bold;
 }
 
+/* =========================================
+   CONTAINER
+========================================= */
+
 .container {
+  width: 100%;
   max-width: 1150px;
   margin: auto;
   padding: 30px 20px;
 }
 
-.welcome {
-  margin-bottom: 25px;
-}
+/* =========================================
+   DASHBOARD
+========================================= */
 
-.eyebrow {
-  color: #087ac2;
-  font-weight: bold;
-  font-size: 12px;
-  margin-bottom: 8px;
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 25px;
 }
 
 .welcome h1 {
@@ -76,7 +114,82 @@ body {
 
 .welcome p {
   color: #718096;
+  line-height: 1.5;
 }
+
+.eyebrow {
+  color: #087ac2 !important;
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* =========================================
+   AREA SINKRONISASI DASHBOARD
+========================================= */
+
+.sync-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.sync-area small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+#syncButton {
+  white-space: nowrap;
+}
+
+#syncButton:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot.online {
+  background: #16a34a;
+}
+
+.status-dot.offline {
+  background: #dc2626;
+}
+
+.sync-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.sync-details strong {
+  color: #123b70;
+}
+
+/* =========================================
+   INFORMASI KELAS
+========================================= */
 
 .class-info {
   background: linear-gradient(120deg, #163b70, #087ac2);
@@ -86,6 +199,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
   margin-bottom: 25px;
 }
 
@@ -99,7 +213,12 @@ body {
 
 .class-icon {
   font-size: 45px;
+  flex-shrink: 0;
 }
+
+/* =========================================
+   STATISTIK
+========================================= */
 
 .stats {
   display: grid;
@@ -132,6 +251,10 @@ body {
   color: #163b70;
 }
 
+/* =========================================
+   MENU UTAMA
+========================================= */
+
 .section h2 {
   margin-bottom: 18px;
 }
@@ -140,6 +263,10 @@ body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 15px;
+}
+
+.menu-card {
+  min-width: 0;
 }
 
 .menu-card h3 {
@@ -153,6 +280,40 @@ body {
   line-height: 1.5;
 }
 
+.menu-card .btn-primary {
+  margin-top: 15px;
+}
+
+/* =========================================
+   TOMBOL
+========================================= */
+
+.btn-primary {
+  background: #087ac2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-weight: bold;
+}
+
+.btn-primary:hover {
+  background: #163b70;
+}
+
+.btn-secondary {
+  background: #e8eef6;
+  color: #163b70;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-weight: bold;
+}
+
+/* =========================================
+   PANEL STATUS SISTEM
+========================================= */
+
 .sync-status {
   background: white;
   border-radius: 12px;
@@ -161,6 +322,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .sync-status p {
@@ -171,7 +333,12 @@ body {
 
 #syncIndicator {
   color: #16a34a;
+  flex-shrink: 0;
 }
+
+/* =========================================
+   FOOTER
+========================================= */
 
 footer {
   text-align: center;
@@ -180,37 +347,9 @@ footer {
   font-size: 12px;
 }
 
-@media (max-width: 700px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .menu-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .welcome h1 {
-    font-size: 23px;
-  }
-
-  .brand h2 {
-    font-size: 15px;
-  }
-
-  .brand small {
-    font-size: 9px;
-  }
-}
-
-@media (max-width: 380px) {
-  .menu-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ==============================
+/* =========================================
    MODUL DATA KELAS DAN SISWA
-============================== */
+========================================= */
 
 .module-section {
   display: none;
@@ -240,30 +379,6 @@ footer {
   font-size: 13px;
 }
 
-.btn-primary {
-  background: #087ac2;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background: #163b70;
-}
-
-.btn-secondary {
-  background: #e8eef6;
-  color: #163b70;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
 .data-card {
   background: white;
   padding: 22px;
@@ -271,6 +386,14 @@ footer {
   box-shadow: 0 3px 12px rgba(0,0,0,.04);
   margin-bottom: 20px;
 }
+
+.data-card h3 {
+  margin-bottom: 15px;
+}
+
+/* =========================================
+   FORMULIR
+========================================= */
 
 .form-grid {
   display: grid;
@@ -299,6 +422,7 @@ footer {
   outline: none;
   font-size: 14px;
   background: white;
+  color: #263449;
 }
 
 .form-group input:focus,
@@ -315,6 +439,16 @@ footer {
   flex-wrap: wrap;
 }
 
+.form-note {
+  color: #718096;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* =========================================
+   PENCARIAN SISWA
+========================================= */
+
 .search-box {
   width: 100%;
   max-width: 350px;
@@ -323,7 +457,17 @@ footer {
   border-radius: 8px;
   outline: none;
   margin-bottom: 18px;
+  font-size: 14px;
 }
+
+.search-box:focus {
+  border-color: #087ac2;
+  box-shadow: 0 0 0 3px rgba(8,122,194,.1);
+}
+
+/* =========================================
+   TABEL
+========================================= */
 
 .table-wrapper {
   width: 100%;
@@ -358,7 +502,6 @@ footer {
   border: none;
   padding: 7px 10px;
   border-radius: 6px;
-  cursor: pointer;
   margin: 2px;
 }
 
@@ -379,33 +522,9 @@ footer {
   font-size: 13px;
 }
 
-.form-note {
-  color: #718096;
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-@media (max-width: 600px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .module-header {
-    align-items: flex-start;
-  }
-
-  .module-header .btn-primary {
-    width: 100%;
-  }
-
-  .data-card {
-    padding: 16px;
-  }
-}
-
-/* =================================
+/* =========================================
    LOGIN WALI KELAS DIGITAL
-================================= */
+========================================= */
 
 .login-page {
   min-height: 100vh;
@@ -467,7 +586,6 @@ footer {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #fff;
-  cursor: pointer;
 }
 
 .btn-login {
@@ -479,7 +597,6 @@ footer {
   background: #123b70;
   color: #fff;
   font-weight: 700;
-  cursor: pointer;
 }
 
 .btn-login:disabled {
@@ -500,98 +617,140 @@ footer {
   margin-top: 28px;
 }
 
-.profile-area {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+/* =========================================
+   RESPONSIF TABLET
+========================================= */
 
-.btn-logout {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 7px;
-  background: #dc2626;
-  color: white;
-  cursor: pointer;
-}
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-@media (max-width: 480px) {
-  .login-card {
-    padding: 25px 20px;
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-
-/* Area sinkronisasi dashboard */
-.sync-area {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.sync-area small {
-  color: #64748b;
-  font-size: 12px;
-}
-
-#syncButton {
-  white-space: nowrap;
-}
-
-#syncButton:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
+/* =========================================
+   RESPONSIF HP
+========================================= */
 
 @media (max-width: 600px) {
+  .topbar {
+    padding: 15px 4%;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand h2 {
+    font-size: 15px;
+  }
+
+  .brand small {
+    font-size: 9px;
+  }
+
+  .profile-area {
+    gap: 7px;
+  }
+
+  #profileName {
+    font-size: 11px;
+  }
+
+  .btn-logout {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  .container {
+    padding: 22px 14px;
+  }
+
   .welcome {
     flex-direction: column;
     align-items: flex-start;
     gap: 18px;
   }
 
+  .welcome h1 {
+    font-size: 23px;
+  }
+
   .sync-area {
     align-items: flex-start;
     width: 100%;
   }
+
+  .class-info {
+    padding: 20px;
+  }
+
+  .class-info h2 {
+    font-size: 20px;
+  }
+
+  .class-icon {
+    font-size: 35px;
+  }
+
+  .module-header {
+    align-items: flex-start;
+  }
+
+  .module-header .btn-primary {
+    width: 100%;
+  }
+
+  .data-card {
+    padding: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions button {
+    flex: 1;
+  }
+
+  .login-card {
+    padding: 25px 20px;
+  }
 }
 
+/* =========================================
+   RESPONSIF HP KECIL
+========================================= */
 
-/* Panel status sinkronisasi */
-.sync-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #475569;
+@media (max-width: 380px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .brand h2 {
+    font-size: 13px;
+  }
+
+  .brand small {
+    font-size: 8px;
+  }
+
+  .profile-area {
+    gap: 5px;
+  }
+
+  #profileName {
+    display: none;
+  }
 }
-
-.status-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #94a3b8;
-  display: inline-block;
-}
-
-.status-dot.online {
-  background: #16a34a;
-}
-
-.status-dot.offline {
-  background: #dc2626;
-}
-
-.sync-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: #64748b;
-  font-size: 12px;
-}
-
-.sync-details strong {
-  color: #123b70;
-}
-
