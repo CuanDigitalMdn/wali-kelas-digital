@@ -20,7 +20,6 @@ function updateConnection() {
 
 window.addEventListener("online", updateConnection);
 window.addEventListener("offline", updateConnection);
-
 updateConnection();
 
 // ======================================
@@ -39,13 +38,8 @@ function showPage(pageId) {
     section.classList.toggle("active", section.id === pageId);
   });
 
-  if (pageId === "classesPage") {
-    renderClasses();
-  }
-
-  if (pageId === "studentsPage") {
-    renderStudents();
-  }
+  if (pageId === "classesPage") renderClasses();
+  if (pageId === "studentsPage") renderStudents();
 }
 
 window.showPage = showPage;
@@ -1078,7 +1072,13 @@ async function sinkronisasiDataAwal() {
     const jumlahSiswa =
       await WKDDatabase.simpanDataSiswaPusat(siswaValid);
 
+    // PERBAIKAN:
+    // saveRecord membutuhkan properti id.
+    // key tetap dipertahankan karena digunakan
+    // sebagai identitas record pada store settings.
+
     await WKDDatabase.saveRecord("settings", {
+      id: "lastSyncAt",
       key: "lastSyncAt",
       value: new Date().toISOString()
     });
