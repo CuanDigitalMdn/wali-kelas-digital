@@ -13,398 +13,533 @@
 </head>
 
 <body>
+
+  <!-- APLIKASI UTAMA -->
   <div id="appShell" style="display:none;">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">WK</div>
-      <div>
-        <h2>Wali Kelas Digital</h2>
-        <small>Smart Attendance & Class Management</small>
-      </div>
-    </div>
 
-    <div class="profile-area">
-  <span id="profileName">Admin</span>
-  <button id="logoutButton" class="btn-logout" type="button">
-    Keluar
-  </button>
-</div>
-  </header>
-
-  <main class="container">
-
-    <!-- DASHBOARD -->
-    <section id="dashboardPage">
-
-      <section class="welcome">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">WK</div>
         <div>
-          <p class="eyebrow">DASHBOARD</p>
-          <h1>Selamat Datang!</h1>
-          <p>Kelola administrasi kelas dalam satu aplikasi.</p>
+          <h2>Wali Kelas Digital</h2>
+          <small>Smart Attendance & Class Management</small>
         </div>
+      </div>
 
-        <div class="sync-area">
+      <div class="profile-area">
+        <span id="profileName">Admin</span>
+        <button id="logoutButton" class="btn-logout" type="button">
+          Keluar
+        </button>
+      </div>
+    </header>
 
-          <div class="sync-status">
-            <span id="connectionIndicator" class="status-dot"></span>
-            <span id="connectionText">Memeriksa koneksi...</span>
+    <main class="container">
+
+      <!-- DASHBOARD -->
+      <section id="dashboardPage">
+
+        <!-- WELCOME -->
+        <section class="welcome">
+          <div>
+            <p class="eyebrow">DASHBOARD</p>
+            <h1>Selamat Datang!</h1>
+            <p>Kelola administrasi kelas dalam satu aplikasi.</p>
+          </div>
+
+          <!-- STATUS SINKRONISASI -->
+          <div class="sync-area">
+
+            <div class="sync-status">
+              <span id="connectionIndicator" class="status-dot"></span>
+              <span id="connectionText">Memeriksa koneksi...</span>
+            </div>
+
+            <button
+              id="syncButton"
+              class="btn-primary"
+              onclick="jalankanSinkronisasi()"
+              type="button"
+            >
+              🔄 Sinkronkan Data
+            </button>
+
+            <small id="syncInfo">Sinkronisasi belum dilakukan</small>
+
+            <div class="sync-details">
+              <small>
+                Kelas tersimpan:
+                <strong id="syncTotalClasses">0</strong>
+              </small>
+
+              <small>
+                Siswa tersimpan:
+                <strong id="syncTotalStudents">0</strong>
+              </small>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- INFORMASI KELAS -->
+        <section class="class-info">
+          <div>
+            <small>KELAS AKTIF</small>
+            <h2 id="dashboardClass">Belum diatur</h2>
+            <p>
+              Tahun Ajaran:
+              <span id="dashboardYear">Belum diatur</span>
+            </p>
+          </div>
+
+          <div class="class-icon">🏫</div>
+        </section>
+
+        <!-- STATISTIK -->
+        <section class="stats">
+
+          <div class="stat-card">
+            <span>👨‍🎓</span>
+            <p>Total Siswa</p>
+            <h2 id="totalStudents">0</h2>
+          </div>
+
+          <div class="stat-card">
+            <span>🏫</span>
+            <p>Total Kelas</p>
+            <h2 id="totalClasses">0</h2>
+          </div>
+
+          <div class="stat-card">
+            <span>⏰</span>
+            <p>Terlambat</p>
+            <h2>0</h2>
+          </div>
+
+          <div class="stat-card">
+            <span>❌</span>
+            <p>Belum Hadir</p>
+            <h2>0</h2>
+          </div>
+
+        </section>
+
+        <!-- MENU UTAMA -->
+        <section class="section">
+          <h2>Menu Utama</h2>
+
+          <div class="menu-grid">
+
+            <div class="menu-card">
+              <span>📸</span>
+              <h3>Smart Attendance</h3>
+              <p>Absensi siswa dengan pengenalan wajah.</p>
+            </div>
+
+            <div class="menu-card">
+              <span>👨‍🎓</span>
+              <h3>Data Siswa</h3>
+              <p>Kelola identitas dan data siswa.</p>
+
+              <button
+                class="btn-primary"
+                onclick="showPage('studentsPage')"
+                type="button"
+              >
+                Buka Data Siswa
+              </button>
+            </div>
+
+            <div class="menu-card">
+              <span>📊</span>
+              <h3>Rekap Absensi</h3>
+              <p>Lihat laporan kehadiran siswa.</p>
+            </div>
+
+            <div class="menu-card">
+              <span>📝</span>
+              <h3>Catatan Siswa</h3>
+              <p>Catatan perkembangan dan kedisiplinan.</p>
+            </div>
+
+            <div class="menu-card">
+              <span>🏆</span>
+              <h3>Prestasi</h3>
+              <p>Kelola pencapaian siswa.</p>
+            </div>
+
+            <div class="menu-card">
+              <span>⚙️</span>
+              <h3>Pengaturan</h3>
+              <p>Atur konfigurasi aplikasi.</p>
+
+              <button
+                class="btn-primary"
+                onclick="showPage('classesPage')"
+                type="button"
+              >
+                Pengaturan Kelas
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+      </section>
+      <!-- AKHIR DASHBOARD -->
+
+      <!-- HALAMAN DATA KELAS -->
+      <section id="classesPage" class="module-section">
+
+        <div class="module-header">
+          <div>
+            <h2>Pengaturan Kelas</h2>
+            <p>Kelola identitas kelas dan tahun ajaran.</p>
           </div>
 
           <button
-            id="syncButton"
-            class="btn-primary"
-            onclick="jalankanSinkronisasi()"
+            class="btn-secondary"
+            onclick="showPage('dashboardPage')"
+            type="button"
           >
-            🔄 Sinkronkan Data
+            ← Dashboard
           </button>
+        </div>
 
-          <small id="syncInfo">Sinkronisasi belum dilakukan</small>
+        <div class="data-card">
 
-          <div class="sync-details">
-            <small>Kelas tersimpan: <strong id="syncTotalClasses">0</strong></small>
-            <small>Siswa tersimpan: <strong id="syncTotalStudents">0</strong></small>
+          <form id="classForm">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label>Nama Kelas</label>
+                <input
+                  type="text"
+                  id="className"
+                  placeholder="Contoh: X TKJ 1"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label>Tingkat</label>
+                <select id="classGrade" required>
+                  <option value="">Pilih tingkat</option>
+                  <option value="X">X</option>
+                  <option value="XI">XI</option>
+                  <option value="XII">XII</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Jurusan</label>
+                <input
+                  type="text"
+                  id="classMajor"
+                  placeholder="Contoh: Teknik Komputer dan Jaringan"
+                >
+              </div>
+
+              <div class="form-group">
+                <label>Tahun Ajaran</label>
+                <input
+                  type="text"
+                  id="academicYear"
+                  placeholder="2026/2027"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label>Nama Wali Kelas</label>
+                <input
+                  type="text"
+                  id="homeroomTeacher"
+                  placeholder="Nama wali kelas"
+                >
+              </div>
+
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn-secondary">
+                Reset
+              </button>
+
+              <button type="submit" class="btn-primary">
+                Simpan Kelas
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+        <div class="data-card">
+          <h3>Daftar Kelas</h3>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Kelas</th>
+                  <th>Tahun Ajaran</th>
+                  <th>Wali Kelas</th>
+                </tr>
+              </thead>
+
+              <tbody id="classTableBody">
+                <tr>
+                  <td colspan="4" class="empty-state">
+                    Belum ada data kelas.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
-
-      <section class="class-info">
-        <div>
-          <small>KELAS AKTIF</small>
-          <h2 id="dashboardClass">Belum diatur</h2>
-          <p>Tahun Ajaran: <span id="dashboardYear">Belum diatur</span></p>
-        </div>
-        <div class="class-icon">🏫</div>
       </section>
 
-      <section class="stats">
-        <div class="stat-card">
-          <span>👨‍🎓</span>
-          <p>Total Siswa</p>
-          <h2 id="totalStudents">0</h2>
+      <!-- HALAMAN DATA SISWA -->
+      <section id="studentsPage" class="module-section">
+
+        <div class="module-header">
+          <div>
+            <h2>Data Siswa</h2>
+            <p>Kelola identitas seluruh siswa.</p>
+          </div>
+
+          <button
+            class="btn-secondary"
+            onclick="showPage('dashboardPage')"
+            type="button"
+          >
+            ← Dashboard
+          </button>
         </div>
 
-        <div class="stat-card">
-          <span>🏫</span>
-          <p>Total Kelas</p>
-          <h2 id="totalClasses">0</h2>
+        <div class="data-card">
+
+          <h3 id="studentFormTitle">Tambah Siswa</h3>
+
+          <form id="studentForm">
+
+            <input type="hidden" id="studentId">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label>NISN</label>
+                <input
+                  type="text"
+                  id="studentNisn"
+                  inputmode="numeric"
+                  placeholder="10 digit NISN"
+                  maxlength="10"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label>NIS</label>
+                <input
+                  type="text"
+                  id="studentNis"
+                  placeholder="Nomor Induk Siswa"
+                >
+              </div>
+
+              <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input
+                  type="text"
+                  id="studentName"
+                  placeholder="Nama lengkap siswa"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <select id="studentGender" required>
+                  <option value="">Pilih jenis kelamin</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Tanggal Lahir</label>
+                <input type="date" id="studentBirth">
+              </div>
+
+              <div class="form-group">
+                <label>Kelas</label>
+                <select id="studentClass" required>
+                  <option value="">Pilih kelas</option>
+                </select>
+              </div>
+
+            </div>
+
+            <p class="form-note">
+              NISN disimpan sebagai teks agar angka nol di depan tidak hilang.
+            </p>
+
+            <div class="form-actions">
+              <button type="reset" class="btn-secondary">
+                Reset
+              </button>
+
+              <button type="submit" class="btn-primary">
+                Simpan Siswa
+              </button>
+            </div>
+
+          </form>
+
         </div>
 
-        <div class="stat-card">
-          <span>⏰</span>
-          <p>Terlambat</p>
-          <h2>0</h2>
-        </div>
+        <div class="data-card">
 
-        <div class="stat-card">
-          <span>❌</span>
-          <p>Belum Hadir</p>
-          <h2>0</h2>
-        </div>
-      </section>
+          <h3>Daftar Siswa</h3>
 
-      <section class="section">
-        <h2>Menu Utama</h2>
-
-        <div class="menu-grid">
-
-          <div class="menu-card">
-            <span>📸</span>
-            <h3>Smart Attendance</h3>
-            <p>Absensi siswa dengan pengenalan wajah.</p>
-          </div>
-
-          <div class="menu-card">
-            <span>👨‍🎓</span>
-            <h3>Data Siswa</h3>
-            <p>Kelola identitas dan data siswa.</p>
-            <button class="btn-primary" onclick="showPage('studentsPage')">Buka Data Siswa</button>
-          </div>
-
-          <div class="menu-card">
-            <span>📊</span>
-            <h3>Rekap Absensi</h3>
-            <p>Lihat laporan kehadiran siswa.</p>
-          </div>
-
-          <div class="menu-card">
-            <span>📝</span>
-            <h3>Catatan Siswa</h3>
-            <p>Catatan perkembangan dan kedisiplinan.</p>
-          </div>
-
-          <div class="menu-card">
-            <span>🏆</span>
-            <h3>Prestasi</h3>
-            <p>Kelola pencapaian siswa.</p>
-          </div>
-
-          <div class="menu-card">
-            <span>⚙️</span>
-            <h3>Pengaturan</h3>
-            <p>Atur konfigurasi aplikasi.</p>
-            <button class="btn-primary" onclick="showPage('classesPage')">Pengaturan Kelas</button>
-          </div>
-
-        </div>
-      </section>
-
-    </section>
-
-    <!-- HALAMAN DATA KELAS -->
-    <section id="classesPage" class="module-section">
-
-      <div class="module-header">
-        <div>
-          <h2>Pengaturan Kelas</h2>
-          <p>Kelola identitas kelas dan tahun ajaran.</p>
-        </div>
-        <button class="btn-secondary" onclick="showPage('dashboardPage')">← Dashboard</button>
-      </div>
-
-      <div class="data-card">
-
-        <form id="classForm">
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>Nama Kelas</label>
-              <input type="text" id="className" placeholder="Contoh: X TKJ 1" required>
-            </div>
-
-            <div class="form-group">
-              <label>Tingkat</label>
-              <select id="classGrade" required>
-                <option value="">Pilih tingkat</option>
-                <option value="X">X</option>
-                <option value="XI">XI</option>
-                <option value="XII">XII</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Jurusan</label>
-              <input type="text" id="classMajor" placeholder="Contoh: Teknik Komputer dan Jaringan">
-            </div>
-
-            <div class="form-group">
-              <label>Tahun Ajaran</label>
-              <input type="text" id="academicYear" placeholder="2026/2027" required>
-            </div>
-
-            <div class="form-group">
-              <label>Nama Wali Kelas</label>
-              <input type="text" id="homeroomTeacher" placeholder="Nama wali kelas">
-            </div>
-
-          </div>
-
-          <div class="form-actions">
-            <button type="reset" class="btn-secondary">Reset</button>
-            <button type="submit" class="btn-primary">Simpan Kelas</button>
-          </div>
-
-        </form>
-
-      </div>
-
-      <div class="data-card">
-        <h3>Daftar Kelas</h3>
-
-        <div class="table-wrapper">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Nama Kelas</th>
-                <th>Tahun Ajaran</th>
-                <th>Wali Kelas</th>
-              </tr>
-            </thead>
-            <tbody id="classTableBody">
-              <tr>
-                <td colspan="4" class="empty-state">Belum ada data kelas.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- HALAMAN DATA SISWA -->
-    <section id="studentsPage" class="module-section">
-
-      <div class="module-header">
-        <div>
-          <h2>Data Siswa</h2>
-          <p>Kelola identitas seluruh siswa.</p>
-        </div>
-        <button class="btn-secondary" onclick="showPage('dashboardPage')">← Dashboard</button>
-      </div>
-
-      <div class="data-card">
-
-        <h3 id="studentFormTitle">Tambah Siswa</h3>
-
-        <form id="studentForm">
-
-          <input type="hidden" id="studentId">
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>NISN</label>
-              <input type="text" id="studentNisn" inputmode="numeric" placeholder="10 digit NISN" maxlength="10" required>
-            </div>
-
-            <div class="form-group">
-              <label>NIS</label>
-              <input type="text" id="studentNis" placeholder="Nomor Induk Siswa">
-            </div>
-
-            <div class="form-group">
-              <label>Nama Lengkap</label>
-              <input type="text" id="studentName" placeholder="Nama lengkap siswa" required>
-            </div>
-
-            <div class="form-group">
-              <label>Jenis Kelamin</label>
-              <select id="studentGender" required>
-                <option value="">Pilih jenis kelamin</option>
-                <option value="L">Laki-laki</option>
-                <option value="P">Perempuan</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Tanggal Lahir</label>
-              <input type="date" id="studentBirth">
-            </div>
-
-            <div class="form-group">
-              <label>Kelas</label>
-              <select id="studentClass" required>
-                <option value="">Pilih kelas</option>
-              </select>
-            </div>
-
-          </div>
-
-          <p class="form-note">NISN disimpan sebagai teks agar angka nol di depan tidak hilang.</p>
-
-          <div class="form-actions">
-            <button type="reset" class="btn-secondary">Reset</button>
-            <button type="submit" class="btn-primary">Simpan Siswa</button>
-          </div>
-
-        </form>
-
-      </div>
-
-      <div class="data-card">
-
-        <h3>Daftar Siswa</h3>
-
-        <input
-          type="search"
-          id="studentSearch"
-          class="search-box"
-          placeholder="Cari nama, NISN, atau NIS..."
-        >
-
-        <div class="table-wrapper">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NISN</th>
-                <th>NIS</th>
-                <th>Nama Siswa</th>
-                <th>L/P</th>
-                <th>Kelas</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody">
-              <tr>
-                <td colspan="7" class="empty-state">Belum ada data siswa.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-    </section>
-
-    <section class="sync-status">
-      <div>
-        <strong>Status Sistem</strong>
-        <p id="connectionStatus">Memeriksa koneksi...</p>
-      </div>
-      <span id="syncIndicator">●</span>
-    </section>
-
-  </main>
-
-  <footer>
-    Wali Kelas Digital © 2026
-  </footer>
-  </div>
-
-</body>
-  
-  <!-- HALAMAN LOGIN -->
-<section id="loginPage" class="login-page">
-  <div class="login-card">
-    <div class="login-logo">WK</div>
-
-    <h1>Wali Kelas Digital</h1>
-    <p class="login-subtitle">Smart Attendance & Class Management</p>
-
-    <form id="loginForm">
-      <div class="form-group">
-        <label for="loginEmail">Email Administrator</label>
-        <input
-          type="email"
-          id="loginEmail"
-          placeholder="Masukkan email"
-          autocomplete="username"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="loginPassword">Password</label>
-        <div class="password-wrapper">
           <input
-            type="password"
-            id="loginPassword"
-            placeholder="Masukkan password"
-            autocomplete="current-password"
+            type="search"
+            id="studentSearch"
+            class="search-box"
+            placeholder="Cari nama, NISN, atau NIS..."
+          >
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NISN</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>L/P</th>
+                  <th>Kelas</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    Belum ada data siswa.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- STATUS SISTEM -->
+      <section class="sync-status">
+        <div>
+          <strong>Status Sistem</strong>
+          <p id="connectionStatus">Memeriksa koneksi...</p>
+        </div>
+
+        <span id="syncIndicator">●</span>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      Wali Kelas Digital © 2026
+    </footer>
+
+  </div>
+  <!-- AKHIR APLIKASI UTAMA -->
+
+
+  <!-- HALAMAN LOGIN -->
+  <section id="loginPage" class="login-page">
+
+    <div class="login-card">
+      <div class="login-logo">WK</div>
+
+      <h1>Wali Kelas Digital</h1>
+      <p class="login-subtitle">
+        Smart Attendance & Class Management
+      </p>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="loginEmail">Email Administrator</label>
+
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="Masukkan email"
+            autocomplete="username"
             required
           >
-          <button type="button" id="togglePassword"
-            class="toggle-password" aria-label="Lihat password">
-            👁
-          </button>
         </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="toggle-password"
+              aria-label="Lihat password"
+            >
+              👁
+            </button>
+          </div>
+        </div>
+
+        <p
+          id="loginMessage"
+          class="login-message"
+          role="alert"
+        ></p>
+
+        <button
+          type="submit"
+          id="loginButton"
+          class="btn-login"
+        >
+          Masuk ke Aplikasi
+        </button>
+
+      </form>
+
+      <div class="login-footer">
+        Sistem Administrasi Wali Kelas
       </div>
-
-      <p id="loginMessage" class="login-message" role="alert"></p>
-
-      <button type="submit" id="loginButton" class="btn-login">
-        Masuk ke Aplikasi
-      </button>
-    </form>
-
-    <div class="login-footer">
-      Sistem Administrasi Wali Kelas
     </div>
-  </div>
-</section>
-<script src="./assets/js/database.js"></script>
-<script src="./assets/js/app.js"></script>
+
+  </section>
+  <!-- AKHIR HALAMAN LOGIN -->
+
+
+  <!-- JAVASCRIPT -->
+  <script src="./assets/js/database.js"></script>
+  <script src="./assets/js/app.js"></script>
+
 </body>
 </html>
