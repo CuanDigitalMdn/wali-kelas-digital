@@ -7,12 +7,14 @@ const syncIndicator = document.getElementById("syncIndicator");
 // ======================================
 
 function updateConnection() {
-  if (navigator.onLine) {
-    connectionStatus.textContent = "Perangkat terhubung ke internet";
-    syncIndicator.style.color = "#16a34a";
-  } else {
-    connectionStatus.textContent = "Offline - data lokal tetap dapat digunakan";
-    syncIndicator.style.color = "#dc2626";
+  if (connectionStatus && syncIndicator) {
+    if (navigator.onLine) {
+      connectionStatus.textContent = "Perangkat terhubung ke internet";
+      syncIndicator.style.color = "#16a34a";
+    } else {
+      connectionStatus.textContent = "Offline - data lokal tetap dapat digunakan";
+      syncIndicator.style.color = "#dc2626";
+    }
   }
 }
 
@@ -26,8 +28,12 @@ updateConnection();
 // ======================================
 
 function showPage(pageId) {
-  document.getElementById("dashboardPage").style.display =
-    pageId === "dashboardPage" ? "block" : "none";
+  const dashboard = document.getElementById("dashboardPage");
+
+  if (dashboard) {
+    dashboard.style.display =
+      pageId === "dashboardPage" ? "block" : "none";
+  }
 
   document.querySelectorAll(".module-section").forEach(section => {
     section.classList.toggle("active", section.id === pageId);
@@ -59,7 +65,8 @@ function createId() {
     return crypto.randomUUID();
   }
 
-  return "WKD-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  return "WKD-" + Date.now() + "-" +
+    Math.random().toString(16).slice(2);
 }
 
 // ======================================
@@ -70,13 +77,17 @@ async function renderClasses() {
   const classes = await WKDDatabase.getAllRecords("classes");
   const tbody = document.getElementById("classTableBody");
 
+  if (!tbody) return;
+
   tbody.replaceChildren();
 
   if (classes.length === 0) {
     const row = document.createElement("tr");
     const cell = createCell("Belum ada data kelas.");
+
     cell.colSpan = 4;
     cell.className = "empty-state";
+
     row.appendChild(cell);
     tbody.appendChild(row);
   } else {
@@ -117,6 +128,8 @@ document.getElementById("classForm").addEventListener("submit", async event => {
     event.target.reset();
 
     await renderClasses();
+    await perbaruiJumlahDataLokal();
+
   } catch (error) {
     console.error("Gagal menyimpan kelas:", error);
     alert("Data kelas gagal disimpan.");
@@ -130,6 +143,9 @@ document.getElementById("classForm").addEventListener("submit", async event => {
 async function updateClassOptions() {
   const classes = await WKDDatabase.getAllRecords("classes");
   const select = document.getElementById("studentClass");
+
+  if (!select) return;
+
   const previousValue = select.value;
 
   select.replaceChildren();
@@ -137,12 +153,15 @@ async function updateClassOptions() {
   const defaultOption = document.createElement("option");
   defaultOption.value = "";
   defaultOption.textContent = "Pilih kelas";
+
   select.appendChild(defaultOption);
 
   classes.forEach(item => {
     const option = document.createElement("option");
+
     option.value = item.id;
     option.textContent = item.name;
+
     select.appendChild(option);
   });
 
@@ -160,9 +179,13 @@ async function renderStudents() {
   const classes = await WKDDatabase.getAllRecords("classes");
 
   const tbody = document.getElementById("studentTableBody");
-  const keyword = document.getElementById("studentSearch").value
-    .trim()
-    .toLowerCase();
+  const searchInput = document.getElementById("studentSearch");
+
+  if (!tbody) return;
+
+  const keyword = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
 
   tbody.replaceChildren();
 
@@ -176,6 +199,7 @@ async function renderStudents() {
 
   if (filteredStudents.length === 0) {
     const row = document.createElement("tr");
+
     const cell = createCell(
       students.length === 0
         ? "Belum ada data siswa."
@@ -184,20 +208,26 @@ async function renderStudents() {
 
     cell.colSpan = 7;
     cell.className = "empty-state";
+
     row.appendChild(cell);
     tbody.appendChild(row);
+
   } else {
     filteredStudents.forEach((student, index) => {
       const row = document.createElement("tr");
 
-      const classData = classes.find(item => item.id === student.classId);
+      const classData = classes.find(
+        item => item.id === student.classId
+      );
 
       row.appendChild(createCell(index + 1));
       row.appendChild(createCell(student.nisn));
       row.appendChild(createCell(student.nis));
       row.appendChild(createCell(student.name));
       row.appendChild(createCell(student.gender));
-      row.appendChild(createCell(classData ? classData.name : "Tidak ditemukan"));
+      row.appendChild(
+        createCell(classData ? classData.name : "Tidak ditemukan")
+      );
 
       const actionCell = document.createElement("td");
 
@@ -218,7 +248,11 @@ async function renderStudents() {
     });
   }
 
-  document.getElementById("totalStudents").textContent = students.length;
+  const totalStudents = document.getElementById("totalStudents");
+
+  if (totalStudents) {
+    totalStudents.textContent = students.length;
+  }
 
   await updateDashboard();
 }
@@ -264,13 +298,20 @@ document.getElementById("studentForm").addEventListener("submit", async event =>
   try {
     await WKDDatabase.saveRecord("students", data);
 
-    alert(id ? "Data siswa berhasil diperbarui!" : "Data siswa berhasil disimpan!");
+    alert(
+      id
+        ? "Data siswa berhasil diperbarui!"
+        : "Data siswa berhasil disimpan!"
+    );
 
     event.target.reset();
+
     document.getElementById("studentId").value = "";
     document.getElementById("studentFormTitle").textContent = "Tambah Siswa";
 
     await renderStudents();
+    await perbaruiJumlahDataLokal();
+
   } catch (error) {
     console.error("Gagal menyimpan siswa:", error);
     alert("Data siswa gagal disimpan.");
@@ -319,6 +360,8 @@ async function deleteStudent(id) {
     alert("Data siswa berhasil dihapus.");
 
     await renderStudents();
+    await perbaruiJumlahDataLokal();
+
   } catch (error) {
     console.error("Gagal menghapus siswa:", error);
     alert("Data siswa gagal dihapus.");
@@ -329,7 +372,10 @@ async function deleteStudent(id) {
 // 10. PENCARIAN SISWA
 // ======================================
 
-document.getElementById("studentSearch").addEventListener("input", renderStudents);
+document.getElementById("studentSearch").addEventListener(
+  "input",
+  renderStudents
+);
 
 // ======================================
 // 11. DASHBOARD
@@ -339,15 +385,25 @@ async function updateDashboard() {
   const classes = await WKDDatabase.getAllRecords("classes");
   const students = await WKDDatabase.getAllRecords("students");
 
-  document.getElementById("totalClasses").textContent = classes.length;
-  document.getElementById("totalStudents").textContent = students.length;
+  const totalClasses = document.getElementById("totalClasses");
+  const totalStudents = document.getElementById("totalStudents");
+  const dashboardClass = document.getElementById("dashboardClass");
+  const dashboardYear = document.getElementById("dashboardYear");
+
+  if (totalClasses) totalClasses.textContent = classes.length;
+  if (totalStudents) totalStudents.textContent = students.length;
 
   if (classes.length > 0) {
-    document.getElementById("dashboardClass").textContent = classes[0].name;
-    document.getElementById("dashboardYear").textContent = classes[0].academicYear;
+    if (dashboardClass) {
+      dashboardClass.textContent = classes[0].name;
+    }
+
+    if (dashboardYear) {
+      dashboardYear.textContent = classes[0].academicYear;
+    }
   } else {
-    document.getElementById("dashboardClass").textContent = "Belum diatur";
-    document.getElementById("dashboardYear").textContent = "Belum diatur";
+    if (dashboardClass) dashboardClass.textContent = "Belum diatur";
+    if (dashboardYear) dashboardYear.textContent = "Belum diatur";
   }
 }
 
@@ -386,7 +442,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-
 // ======================================
 // 14. SISTEM LOGIN DAN KEAMANAN SESI
 // ======================================
@@ -399,15 +454,18 @@ const WKD_EXPIRY_KEY = "WKD_EXPIRES_AT";
 
 let aplikasiSudahDibuka = false;
 let sedangMemeriksaSesi = false;
+let sedangMengirimAntrean = false;
 
-// Tampilkan halaman login
+// ======================================
+// 15. TAMPILAN LOGIN DAN APLIKASI
+// ======================================
+
 function tampilkanLogin(pesan = "") {
   document.getElementById("loginPage").style.display = "flex";
   document.getElementById("appShell").style.display = "none";
   document.getElementById("loginMessage").textContent = pesan;
 }
 
-// Tampilkan aplikasi setelah login
 async function bukaAplikasi(data = {}) {
   document.getElementById("loginPage").style.display = "none";
   document.getElementById("appShell").style.display = "block";
@@ -422,13 +480,15 @@ async function bukaAplikasi(data = {}) {
   }
 }
 
-// Hapus sesi lokal
 function hapusSesiLokal() {
   sessionStorage.removeItem(WKD_TOKEN_KEY);
   sessionStorage.removeItem(WKD_EXPIRY_KEY);
 }
 
-// Memeriksa sesi ke server
+// ======================================
+// 16. PEMERIKSAAN SESI
+// ======================================
+
 async function periksaSesi() {
   const token = sessionStorage.getItem(WKD_TOKEN_KEY);
 
@@ -447,7 +507,10 @@ async function periksaSesi() {
       return true;
     }
 
-    tampilkanLogin("Hubungkan internet untuk memeriksa sesi login.");
+    tampilkanLogin(
+      "Hubungkan internet untuk memeriksa sesi login."
+    );
+
     return false;
   }
 
@@ -471,7 +534,9 @@ async function periksaSesi() {
     }
 
     hapusSesiLokal();
+
     tampilkanLogin("Sesi berakhir. Silakan login kembali.");
+
     return false;
 
   } catch (error) {
@@ -486,12 +551,18 @@ async function periksaSesi() {
       return true;
     }
 
-    tampilkanLogin("Tidak dapat menghubungi server. Periksa koneksi internet.");
+    tampilkanLogin(
+      "Tidak dapat menghubungi server. Periksa koneksi internet."
+    );
+
     return false;
   }
 }
 
-// Proses login
+// ======================================
+// 17. PROSES LOGIN
+// ======================================
+
 document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -522,7 +593,9 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
     const hasil = await response.json();
 
     if (!hasil.berhasil || !hasil.token) {
-      message.textContent = hasil.pesan || "Email atau password salah.";
+      message.textContent =
+        hasil.pesan || "Email atau password salah.";
+
       return;
     }
 
@@ -532,7 +605,10 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
       const expiry = Date.parse(hasil.waktuKedaluwarsa);
 
       if (!Number.isNaN(expiry)) {
-        sessionStorage.setItem(WKD_EXPIRY_KEY, String(expiry));
+        sessionStorage.setItem(
+          WKD_EXPIRY_KEY,
+          String(expiry)
+        );
       }
     }
 
@@ -547,14 +623,20 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("Login gagal:", error);
-    message.textContent = "Server tidak dapat dihubungi. Periksa internet.";
+
+    message.textContent =
+      "Server tidak dapat dihubungi. Periksa internet.";
+
   } finally {
     button.disabled = false;
     button.textContent = "Masuk ke Aplikasi";
   }
 });
 
-// Tombol lihat/sembunyikan password
+// ======================================
+// 18. LIHAT / SEMBUNYIKAN PASSWORD
+// ======================================
+
 document.getElementById("togglePassword").addEventListener("click", () => {
   const input = document.getElementById("loginPassword");
   const button = document.getElementById("togglePassword");
@@ -563,13 +645,17 @@ document.getElementById("togglePassword").addEventListener("click", () => {
 
   input.type = terlihat ? "text" : "password";
   button.textContent = terlihat ? "🙈" : "👁";
+
   button.setAttribute(
     "aria-label",
     terlihat ? "Sembunyikan password" : "Lihat password"
   );
 });
 
-// Proses logout
+// ======================================
+// 19. LOGOUT
+// ======================================
+
 document.getElementById("logoutButton").addEventListener("click", async () => {
   const token = sessionStorage.getItem(WKD_TOKEN_KEY);
 
@@ -598,17 +684,24 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   aplikasiSudahDibuka = false;
 
   document.getElementById("loginForm").reset();
+
   tampilkanLogin("Anda telah keluar dari aplikasi.");
 });
 
-// Jika koneksi kembali, periksa sesi ke server
+// ======================================
+// 20. PEMERIKSAAN SESI SAAT ONLINE
+// ======================================
+
 window.addEventListener("online", async () => {
   if (sessionStorage.getItem(WKD_TOKEN_KEY)) {
     await periksaSesi();
   }
 });
 
-// Inisialisasi autentikasi
+// ======================================
+// 21. INISIALISASI AUTENTIKASI
+// ======================================
+
 async function mulaiAutentikasi() {
   if (sedangMemeriksaSesi) return;
 
@@ -623,10 +716,177 @@ async function mulaiAutentikasi() {
 
 mulaiAutentikasi();
 
-// Sinkronisasi data awal dari Google Spreadsheet
+// ======================================
+// 22. KIRIM ANTREAN KE GOOGLE SPREADSHEET
+// ======================================
+
+async function kirimAntreanSinkronisasi() {
+  if (sedangMengirimAntrean) {
+    return {
+      berhasil: false,
+      pesan: "Proses sinkronisasi sedang berjalan."
+    };
+  }
+
+  const token = sessionStorage.getItem(WKD_TOKEN_KEY);
+
+  if (!token) {
+    return {
+      berhasil: false,
+      pesan: "Sesi login tidak ditemukan."
+    };
+  }
+
+  if (!navigator.onLine) {
+    return {
+      berhasil: false,
+      pesan: "Perangkat sedang offline."
+    };
+  }
+
+  sedangMengirimAntrean = true;
+
+  let jumlahBerhasil = 0;
+
+  try {
+    const semuaAntrean =
+      await WKDDatabase.getAllRecords("syncQueue");
+
+    const antrean = semuaAntrean.filter(item =>
+      item.status === "pending" ||
+      item.status === "failed"
+    );
+
+    if (antrean.length === 0) {
+      console.log("Tidak ada antrean untuk dikirim.");
+
+      return {
+        berhasil: true,
+        jumlah: 0
+      };
+    }
+
+    console.log("Jumlah antrean yang akan dikirim:", antrean.length);
+
+    for (const item of antrean) {
+      if (!navigator.onLine) {
+        throw new Error("Koneksi internet terputus.");
+      }
+
+      const jenisData =
+        item.entityType === "classes"
+          ? "KELAS"
+          : item.entityType === "students"
+            ? "SISWA"
+            : null;
+
+      if (!jenisData) {
+        throw new Error(
+          "Jenis antrean tidak dikenal: " + item.entityType
+        );
+      }
+
+      if (!item.payload || !item.recordId) {
+        throw new Error(
+          "Isi antrean tidak lengkap. ID antrean: " + item.id
+        );
+      }
+
+      try {
+        const response = await fetch(WKD_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            aksi: "sinkronisasi_data",
+            token: token,
+            jenis_data: jenisData,
+            data: item.payload
+          })
+        });
+
+        const hasil = await response.json();
+
+        if (!response.ok || !hasil.berhasil) {
+          throw new Error(
+            hasil.pesan || "Server gagal menyimpan data."
+          );
+        }
+
+        // Antrean dihapus hanya setelah server mengonfirmasi berhasil.
+        await WKDDatabase.deleteRecord(
+          "syncQueue",
+          item.id
+        );
+
+        jumlahBerhasil++;
+
+        console.log("Data berhasil dikirim:", {
+          jenisData: jenisData,
+          id: item.recordId,
+          aksi: hasil.aksi
+        });
+
+      } catch (errorItem) {
+        // Simpan status gagal agar dapat dicoba kembali.
+        const antreanGagal = {
+          ...item,
+          status: "failed",
+          attempts: Number(item.attempts || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          lastError: errorItem.message
+        };
+
+        try {
+          await WKDDatabase.saveRecord(
+            "syncQueue",
+            antreanGagal
+          );
+        } catch (simpanError) {
+          console.error(
+            "Gagal memperbarui status antrean:",
+            simpanError
+          );
+        }
+
+        throw errorItem;
+      }
+    }
+
+    console.log(
+      "Semua antrean berhasil dikirim:",
+      jumlahBerhasil
+    );
+
+    await perbaruiJumlahDataLokal();
+
+    return {
+      berhasil: true,
+      jumlah: jumlahBerhasil
+    };
+
+  } catch (error) {
+    console.error("Pengiriman antrean gagal:", error);
+
+    return {
+      berhasil: false,
+      jumlah: jumlahBerhasil,
+      pesan: error.message
+    };
+
+  } finally {
+    sedangMengirimAntrean = false;
+  }
+}
+
+// ======================================
+// 23. SINKRONISASI DATA AWAL DARI SERVER
+// ======================================
+
 async function sinkronisasiDataAwal() {
   try {
-    const token = sessionStorage.getItem("WKD_TOKEN");
+    const token = sessionStorage.getItem(WKD_TOKEN_KEY);
 
     if (!token) {
       throw new Error("Sesi login tidak ditemukan.");
@@ -636,14 +896,19 @@ async function sinkronisasiDataAwal() {
       throw new Error("Perangkat sedang offline.");
     }
 
-    // Lindungi perubahan lokal yang belum disinkronkan
-    const antrean = await WKDDatabase.getAllRecords("syncQueue");
+    // Kirim perubahan lokal terlebih dahulu.
+    const hasilAntrean = await kirimAntreanSinkronisasi();
 
-    if (antrean.length > 0) {
+    if (!hasilAntrean.berhasil) {
       throw new Error(
-        "Masih ada antrean sinkronisasi. Selesaikan antrean terlebih dahulu."
+        "Pengiriman data lokal gagal: " + hasilAntrean.pesan
       );
     }
+
+    console.log(
+      "Antrean lokal berhasil diproses:",
+      hasilAntrean.jumlah
+    );
 
     console.log("Mengambil data dari server...");
 
@@ -661,18 +926,21 @@ async function sinkronisasiDataAwal() {
     const hasil = await response.json();
 
     if (!response.ok || !hasil.berhasil) {
-      throw new Error(hasil.pesan || "Gagal mengambil data server.");
+      throw new Error(
+        hasil.pesan || "Gagal mengambil data server."
+      );
     }
 
     const kelasPusat = hasil.data.kelas || [];
     const siswaPusat = hasil.data.siswa || [];
 
-    // Simpan data kelas terlebih dahulu
+    // Simpan data kelas terlebih dahulu.
     const jumlahKelas =
       await WKDDatabase.simpanDataKelasPusat(kelasPusat);
 
-    // Periksa hubungan siswa dengan kelas
-    const kelasLokal = await WKDDatabase.getAllRecords("classes");
+    // Periksa hubungan siswa dengan kelas.
+    const kelasLokal =
+      await WKDDatabase.getAllRecords("classes");
 
     const daftarIdKelas = new Set(
       kelasLokal.map(item => String(item.id))
@@ -684,23 +952,24 @@ async function sinkronisasiDataAwal() {
       daftarIdKelas.has(String(item.Kelas))
     );
 
-    const siswaTidakValid = siswaPusat.length - siswaValid.length;
+    const siswaTidakValid =
+      siswaPusat.length - siswaValid.length;
 
-    // Simpan siswa yang memiliki kelas valid
+    // Simpan siswa yang memiliki kelas valid.
     const jumlahSiswa =
       await WKDDatabase.simpanDataSiswaPusat(siswaValid);
 
-    // Catat waktu sinkronisasi
+    // Catat waktu sinkronisasi.
     await WKDDatabase.saveRecord("settings", {
       key: "lastSyncAt",
       value: new Date().toISOString()
     });
 
-    // Perbarui tampilan
     await renderClasses();
     await renderStudents();
 
     console.log("SINKRONISASI SELESAI", {
+      antreanTerkirim: hasilAntrean.jumlah,
       kelasDariServer: kelasPusat.length,
       kelasTersimpan: jumlahKelas,
       siswaDariServer: siswaPusat.length,
@@ -708,27 +977,36 @@ async function sinkronisasiDataAwal() {
       siswaTidakValid: siswaTidakValid
     });
 
+    await perbaruiJumlahDataLokal();
+    await tampilkanSinkronisasiTerakhir();
+
     return true;
 
   } catch (error) {
     console.error("SINKRONISASI GAGAL:", error);
+
     alert("Sinkronisasi gagal: " + error.message);
 
     return false;
   }
 }
 
+// ======================================
+// 24. TOMBOL SINKRONISASI DASHBOARD
+// ======================================
 
-// Tombol sinkronisasi dashboard
 async function jalankanSinkronisasi() {
   const tombol = document.getElementById("syncButton");
   const informasi = document.getElementById("syncInfo");
 
-  if (tombol.disabled) return;
+  if (!tombol || tombol.disabled) return;
 
   tombol.disabled = true;
   tombol.textContent = "⏳ Menyinkronkan...";
-  informasi.textContent = "Mengambil data dari server...";
+
+  if (informasi) {
+    informasi.textContent = "Mengirim dan mengambil data...";
+  }
 
   try {
     const berhasil = await sinkronisasiDataAwal();
@@ -736,23 +1014,41 @@ async function jalankanSinkronisasi() {
     if (berhasil) {
       const waktu = new Date().toLocaleString("id-ID");
 
-      informasi.textContent = "Terakhir sinkron: " + waktu;
+      if (informasi) {
+        informasi.textContent = "Terakhir sinkron: " + waktu;
+      }
+
       tombol.textContent = "✓ Sinkronisasi Selesai";
+
     } else {
-      informasi.textContent = "Sinkronisasi gagal. Silakan coba lagi.";
+      if (informasi) {
+        informasi.textContent =
+          "Sinkronisasi gagal. Silakan coba lagi.";
+      }
+
       tombol.textContent = "🔄 Coba Sinkronisasi Lagi";
     }
+
   } catch (error) {
-    informasi.textContent = "Sinkronisasi gagal.";
+    if (informasi) {
+      informasi.textContent = "Sinkronisasi gagal.";
+    }
+
     tombol.textContent = "🔄 Coba Sinkronisasi Lagi";
+
     console.error(error);
+
   } finally {
     tombol.disabled = false;
   }
 }
 
+window.jalankanSinkronisasi = jalankanSinkronisasi;
 
-// Memantau koneksi internet
+// ======================================
+// 25. PANEL STATUS SINKRONISASI
+// ======================================
+
 function perbaruiStatusKoneksi() {
   const indikator = document.getElementById("connectionIndicator");
   const teks = document.getElementById("connectionText");
@@ -767,30 +1063,51 @@ function perbaruiStatusKoneksi() {
   teks.textContent = online ? "Online" : "Offline";
 }
 
-// Memperbarui jumlah data lokal
 async function perbaruiJumlahDataLokal() {
-  const kelas = await WKDDatabase.getAllRecords("classes");
-  const siswa = await WKDDatabase.getAllRecords("students");
+  try {
+    const kelas = await WKDDatabase.getAllRecords("classes");
+    const siswa = await WKDDatabase.getAllRecords("students");
+    const antrean = await WKDDatabase.getAllRecords("syncQueue");
 
-  document.getElementById("syncTotalClasses").textContent = kelas.length;
-  document.getElementById("syncTotalStudents").textContent = siswa.length;
+    const totalKelas = document.getElementById("syncTotalClasses");
+    const totalSiswa = document.getElementById("syncTotalStudents");
+
+    if (totalKelas) totalKelas.textContent = kelas.length;
+    if (totalSiswa) totalSiswa.textContent = siswa.length;
+
+    const jumlahAntrean = document.getElementById("syncPendingCount");
+
+    if (jumlahAntrean) {
+      jumlahAntrean.textContent = antrean.length;
+    }
+
+  } catch (error) {
+    console.error("Gagal membaca jumlah data lokal:", error);
+  }
 }
 
-// Menampilkan waktu sinkronisasi terakhir
 async function tampilkanSinkronisasiTerakhir() {
-  const pengaturan = await WKDDatabase.getRecord("settings", "lastSyncAt");
   const informasi = document.getElementById("syncInfo");
 
   if (!informasi) return;
 
-  informasi.textContent = pengaturan?.value
-    ? "Terakhir sinkron: " + new Date(pengaturan.value).toLocaleString("id-ID")
-    : "Sinkronisasi belum dilakukan";
+  try {
+    const pengaturan =
+      await WKDDatabase.getRecord("settings", "lastSyncAt");
+
+    informasi.textContent = pengaturan?.value
+      ? "Terakhir sinkron: " +
+        new Date(pengaturan.value).toLocaleString("id-ID")
+      : "Sinkronisasi belum dilakukan";
+
+  } catch (error) {
+    console.error("Gagal membaca waktu sinkronisasi:", error);
+  }
 }
 
-// Jalankan pemantauan ketika aplikasi dibuka
 async function inisialisasiPanelSinkronisasi() {
   perbaruiStatusKoneksi();
+
   await perbaruiJumlahDataLokal();
   await tampilkanSinkronisasiTerakhir();
 
@@ -798,54 +1115,11 @@ async function inisialisasiPanelSinkronisasi() {
   window.addEventListener("offline", perbaruiStatusKoneksi);
 }
 
+// Pertahankan fungsi yang dapat dipanggil dari bagian lain aplikasi.
+window.perbaruiStatusKoneksi = perbaruiStatusKoneksi;
+window.perbaruiJumlahDataLokal = perbaruiJumlahDataLokal;
+window.tampilkanSinkronisasiTerakhir = tampilkanSinkronisasiTerakhir;
+window.inisialisasiPanelSinkronisasi = inisialisasiPanelSinkronisasi;
+
+// Inisialisasi panel satu kali.
 inisialisasiPanelSinkronisasi();
-
-// ======================================
-// PANEL STATUS SINKRONISASI
-// ======================================
-
-window.perbaruiStatusKoneksi = function () {
-  const indikator = document.getElementById("connectionIndicator");
-  const teks = document.getElementById("connectionText");
-
-  if (!indikator || !teks) return;
-
-  const online = navigator.onLine;
-
-  indikator.classList.toggle("online", online);
-  indikator.classList.toggle("offline", !online);
-
-  teks.textContent = online ? "Online" : "Offline";
-};
-
-window.perbaruiJumlahDataLokal = async function () {
-  const kelas = await WKDDatabase.getAllRecords("classes");
-  const siswa = await WKDDatabase.getAllRecords("students");
-
-  document.getElementById("syncTotalClasses").textContent = kelas.length;
-  document.getElementById("syncTotalStudents").textContent = siswa.length;
-};
-
-window.tampilkanSinkronisasiTerakhir = async function () {
-  const pengaturan = await WKDDatabase.getRecord("settings", "lastSyncAt");
-  const informasi = document.getElementById("syncInfo");
-
-  if (!informasi) return;
-
-  informasi.textContent = pengaturan?.value
-    ? "Terakhir sinkron: " + new Date(pengaturan.value).toLocaleString("id-ID")
-    : "Sinkronisasi belum dilakukan";
-};
-
-window.inisialisasiPanelSinkronisasi = async function () {
-  window.perbaruiStatusKoneksi();
-  await window.perbaruiJumlahDataLokal();
-  await window.tampilkanSinkronisasiTerakhir();
-
-  window.addEventListener("online", window.perbaruiStatusKoneksi);
-  window.addEventListener("offline", window.perbaruiStatusKoneksi);
-};
-
-window.inisialisasiPanelSinkronisasi();
-
-
