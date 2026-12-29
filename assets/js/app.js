@@ -70,7 +70,36 @@ function createId() {
 }
 
 // ======================================
-// 4. DATA KELAS
+// 4. FORM KELAS: MODE TAMBAH / EDIT
+// ======================================
+
+function resetClassForm() {
+  const form = document.getElementById("classForm");
+  if (!form) return;
+
+  form.reset();
+
+  document.getElementById("classId").value = "";
+
+  document.getElementById("classFormTitle").textContent =
+    "Tambah Kelas";
+
+  document.getElementById("classSubmitButton").textContent =
+    "Simpan Kelas";
+}
+
+document.getElementById("classForm").addEventListener("reset", () => {
+  document.getElementById("classId").value = "";
+
+  document.getElementById("classFormTitle").textContent =
+    "Tambah Kelas";
+
+  document.getElementById("classSubmitButton").textContent =
+    "Simpan Kelas";
+});
+
+// ======================================
+// 5. DATA KELAS
 // ======================================
 
 async function renderClasses() {
@@ -85,11 +114,12 @@ async function renderClasses() {
     const row = document.createElement("tr");
     const cell = createCell("Belum ada data kelas.");
 
-    cell.colSpan = 4;
+    cell.colSpan = 5;
     cell.className = "empty-state";
 
     row.appendChild(cell);
     tbody.appendChild(row);
+
   } else {
     classes.forEach((item, index) => {
       const row = document.createElement("tr");
@@ -99,6 +129,20 @@ async function renderClasses() {
       row.appendChild(createCell(item.academicYear));
       row.appendChild(createCell(item.homeroomTeacher));
 
+      const actionCell = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "Edit";
+      editButton.className = "btn-edit";
+
+      editButton.addEventListener("click", () => {
+        editClass(item.id);
+      });
+
+      actionCell.appendChild(editButton);
+      row.appendChild(actionCell);
+
       tbody.appendChild(row);
     });
   }
@@ -107,37 +151,109 @@ async function renderClasses() {
   await updateClassOptions();
 }
 
+// ======================================
+// 6. SIMPAN / PERBARUI KELAS
+// ======================================
+
 document.getElementById("classForm").addEventListener("submit", async event => {
   event.preventDefault();
 
+  const idLama = document.getElementById("classId").value.trim();
+
+  let dataLama = null;
+
+  if (idLama) {
+    dataLama = await WKDDatabase.getRecord("classes", idLama);
+
+    if (!dataLama) {
+      alert("Data kelas yang akan diperbarui tidak ditemukan.");
+      resetClassForm();
+      return;
+    }
+  }
+
   const data = {
-    id: createId(),
+    id: idLama || createId(),
     name: document.getElementById("className").value.trim(),
     grade: document.getElementById("classGrade").value,
     major: document.getElementById("classMajor").value.trim(),
     academicYear: document.getElementById("academicYear").value.trim(),
     homeroomTeacher: document.getElementById("homeroomTeacher").value.trim(),
-    createdAt: new Date().toISOString()
+    createdAt: dataLama
+      ? dataLama.createdAt
+      : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   };
+
+  if (!data.name || !data.grade || !data.academicYear) {
+    alert("Nama kelas, tingkat, dan tahun ajaran wajib diisi.");
+    return;
+  }
 
   try {
     await WKDDatabase.saveRecord("classes", data);
 
-    alert("Data kelas berhasil disimpan!");
+    alert(
+      idLama
+        ? "Data kelas berhasil diperbarui dan masuk antrean sinkronisasi."
+        : "Data kelas berhasil disimpan dan masuk antrean sinkronisasi."
+    );
 
-    event.target.reset();
+    resetClassForm();
 
     await renderClasses();
     await perbaruiJumlahDataLokal();
 
   } catch (error) {
     console.error("Gagal menyimpan kelas:", error);
-    alert("Data kelas gagal disimpan.");
+    alert("Data kelas gagal disimpan: " + error.message);
   }
 });
 
 // ======================================
-// 5. PILIHAN KELAS PADA FORM SISWA
+// 7. EDIT KELAS
+// ======================================
+
+async function editClass(id) {
+  try {
+    const item = await WKDDatabase.getRecord("classes", id);
+
+    if (!item) {
+      alert("Data kelas tidak ditemukan.");
+      return;
+    }
+
+    document.getElementById("classId").value = item.id;
+    document.getElementById("className").value = item.name || "";
+    document.getElementById("classGrade").value = item.grade || "";
+    document.getElementById("classMajor").value = item.major || "";
+    document.getElementById("academicYear").value =
+      item.academicYear || "";
+
+    document.getElementById("homeroomTeacher").value =
+      item.homeroomTeacher || "";
+
+    document.getElementById("classFormTitle").textContent =
+      "Edit Data Kelas";
+
+    document.getElementById("classSubmitButton").textContent =
+      "Perbarui Kelas";
+
+    document.getElementById("classForm").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    console.error("Gagal membuka data kelas:", error);
+    alert("Data kelas gagal dibuka.");
+  }
+}
+
+window.editClass = editClass;
+
+// ======================================
+// 8. PILIHAN KELAS PADA FORM SISWA
 // ======================================
 
 async function updateClassOptions() {
@@ -171,7 +287,7 @@ async function updateClassOptions() {
 }
 
 // ======================================
-// 6. DATA SISWA
+// 9. DATA SISWA
 // ======================================
 
 async function renderStudents() {
@@ -225,6 +341,7 @@ async function renderStudents() {
       row.appendChild(createCell(student.nis));
       row.appendChild(createCell(student.name));
       row.appendChild(createCell(student.gender));
+
       row.appendChild(
         createCell(classData ? classData.name : "Tidak ditemukan")
       );
@@ -234,12 +351,20 @@ async function renderStudents() {
       const editButton = document.createElement("button");
       editButton.textContent = "Edit";
       editButton.className = "btn-edit";
-      editButton.addEventListener("click", () => editStudent(student.id));
+      editButton.type = "button";
+
+      editButton.addEventListener("click", () => {
+        editStudent(student.id);
+      });
 
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "Hapus";
       deleteButton.className = "btn-delete";
-      deleteButton.addEventListener("click", () => deleteStudent(student.id));
+      deleteButton.type = "button";
+
+      deleteButton.addEventListener("click", () => {
+        deleteStudent(student.id);
+      });
 
       actionCell.append(editButton, deleteButton);
       row.appendChild(actionCell);
@@ -258,7 +383,7 @@ async function renderStudents() {
 }
 
 // ======================================
-// 7. SIMPAN SISWA
+// 10. SIMPAN SISWA
 // ======================================
 
 document.getElementById("studentForm").addEventListener("submit", async event => {
@@ -319,7 +444,7 @@ document.getElementById("studentForm").addEventListener("submit", async event =>
 });
 
 // ======================================
-// 8. EDIT SISWA
+// 11. EDIT SISWA
 // ======================================
 
 async function editStudent(id) {
@@ -346,7 +471,7 @@ async function editStudent(id) {
 }
 
 // ======================================
-// 9. HAPUS SISWA
+// 12. HAPUS SISWA
 // ======================================
 
 async function deleteStudent(id) {
@@ -369,7 +494,7 @@ async function deleteStudent(id) {
 }
 
 // ======================================
-// 10. PENCARIAN SISWA
+// 13. PENCARIAN SISWA
 // ======================================
 
 document.getElementById("studentSearch").addEventListener(
@@ -378,7 +503,7 @@ document.getElementById("studentSearch").addEventListener(
 );
 
 // ======================================
-// 11. DASHBOARD
+// 14. DASHBOARD
 // ======================================
 
 async function updateDashboard() {
@@ -408,7 +533,7 @@ async function updateDashboard() {
 }
 
 // ======================================
-// 12. INISIALISASI DATABASE
+// 15. INISIALISASI DATABASE
 // ======================================
 
 async function initializeLocalDatabase() {
@@ -428,7 +553,7 @@ async function initializeLocalDatabase() {
 }
 
 // ======================================
-// 13. SERVICE WORKER
+// 16. SERVICE WORKER
 // ======================================
 
 if ("serviceWorker" in navigator) {
@@ -443,7 +568,7 @@ if ("serviceWorker" in navigator) {
 }
 
 // ======================================
-// 14. SISTEM LOGIN DAN KEAMANAN SESI
+// 17. SISTEM LOGIN DAN KEAMANAN SESI
 // ======================================
 
 const WKD_API_URL =
@@ -457,7 +582,7 @@ let sedangMemeriksaSesi = false;
 let sedangMengirimAntrean = false;
 
 // ======================================
-// 15. TAMPILAN LOGIN DAN APLIKASI
+// 18. TAMPILAN LOGIN DAN APLIKASI
 // ======================================
 
 function tampilkanLogin(pesan = "") {
@@ -486,7 +611,7 @@ function hapusSesiLokal() {
 }
 
 // ======================================
-// 16. PEMERIKSAAN SESI
+// 19. PEMERIKSAAN SESI
 // ======================================
 
 async function periksaSesi() {
@@ -560,7 +685,7 @@ async function periksaSesi() {
 }
 
 // ======================================
-// 17. PROSES LOGIN
+// 20. PROSES LOGIN
 // ======================================
 
 document.getElementById("loginForm").addEventListener("submit", async event => {
@@ -634,7 +759,7 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
 });
 
 // ======================================
-// 18. LIHAT / SEMBUNYIKAN PASSWORD
+// 21. LIHAT / SEMBUNYIKAN PASSWORD
 // ======================================
 
 document.getElementById("togglePassword").addEventListener("click", () => {
@@ -653,7 +778,7 @@ document.getElementById("togglePassword").addEventListener("click", () => {
 });
 
 // ======================================
-// 19. LOGOUT
+// 22. LOGOUT
 // ======================================
 
 document.getElementById("logoutButton").addEventListener("click", async () => {
@@ -689,7 +814,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 });
 
 // ======================================
-// 20. PEMERIKSAAN SESI SAAT ONLINE
+// 23. PEMERIKSAAN SESI SAAT ONLINE
 // ======================================
 
 window.addEventListener("online", async () => {
@@ -699,7 +824,7 @@ window.addEventListener("online", async () => {
 });
 
 // ======================================
-// 21. INISIALISASI AUTENTIKASI
+// 24. INISIALISASI AUTENTIKASI
 // ======================================
 
 async function mulaiAutentikasi() {
@@ -717,7 +842,7 @@ async function mulaiAutentikasi() {
 mulaiAutentikasi();
 
 // ======================================
-// 22. KIRIM ANTREAN KE GOOGLE SPREADSHEET
+// 25. KIRIM ANTREAN KE GOOGLE SPREADSHEET
 // ======================================
 
 async function kirimAntreanSinkronisasi() {
@@ -814,7 +939,6 @@ async function kirimAntreanSinkronisasi() {
           );
         }
 
-        // Antrean dihapus hanya setelah server mengonfirmasi berhasil.
         await WKDDatabase.deleteRecord(
           "syncQueue",
           item.id
@@ -829,7 +953,6 @@ async function kirimAntreanSinkronisasi() {
         });
 
       } catch (errorItem) {
-        // Simpan status gagal agar dapat dicoba kembali.
         const antreanGagal = {
           ...item,
           status: "failed",
@@ -881,7 +1004,7 @@ async function kirimAntreanSinkronisasi() {
 }
 
 // ======================================
-// 23. SINKRONISASI DATA AWAL DARI SERVER
+// 26. SINKRONISASI DATA AWAL DARI SERVER
 // ======================================
 
 async function sinkronisasiDataAwal() {
@@ -896,7 +1019,6 @@ async function sinkronisasiDataAwal() {
       throw new Error("Perangkat sedang offline.");
     }
 
-    // Kirim perubahan lokal terlebih dahulu.
     const hasilAntrean = await kirimAntreanSinkronisasi();
 
     if (!hasilAntrean.berhasil) {
@@ -934,11 +1056,9 @@ async function sinkronisasiDataAwal() {
     const kelasPusat = hasil.data.kelas || [];
     const siswaPusat = hasil.data.siswa || [];
 
-    // Simpan data kelas terlebih dahulu.
     const jumlahKelas =
       await WKDDatabase.simpanDataKelasPusat(kelasPusat);
 
-    // Periksa hubungan siswa dengan kelas.
     const kelasLokal =
       await WKDDatabase.getAllRecords("classes");
 
@@ -955,11 +1075,9 @@ async function sinkronisasiDataAwal() {
     const siswaTidakValid =
       siswaPusat.length - siswaValid.length;
 
-    // Simpan siswa yang memiliki kelas valid.
     const jumlahSiswa =
       await WKDDatabase.simpanDataSiswaPusat(siswaValid);
 
-    // Catat waktu sinkronisasi.
     await WKDDatabase.saveRecord("settings", {
       key: "lastSyncAt",
       value: new Date().toISOString()
@@ -992,7 +1110,7 @@ async function sinkronisasiDataAwal() {
 }
 
 // ======================================
-// 24. TOMBOL SINKRONISASI DASHBOARD
+// 27. TOMBOL SINKRONISASI DASHBOARD
 // ======================================
 
 async function jalankanSinkronisasi() {
@@ -1046,7 +1164,7 @@ async function jalankanSinkronisasi() {
 window.jalankanSinkronisasi = jalankanSinkronisasi;
 
 // ======================================
-// 25. PANEL STATUS SINKRONISASI
+// 28. PANEL STATUS SINKRONISASI
 // ======================================
 
 function perbaruiStatusKoneksi() {
@@ -1115,11 +1233,9 @@ async function inisialisasiPanelSinkronisasi() {
   window.addEventListener("offline", perbaruiStatusKoneksi);
 }
 
-// Pertahankan fungsi yang dapat dipanggil dari bagian lain aplikasi.
 window.perbaruiStatusKoneksi = perbaruiStatusKoneksi;
 window.perbaruiJumlahDataLokal = perbaruiJumlahDataLokal;
 window.tampilkanSinkronisasiTerakhir = tampilkanSinkronisasiTerakhir;
 window.inisialisasiPanelSinkronisasi = inisialisasiPanelSinkronisasi;
 
-// Inisialisasi panel satu kali.
 inisialisasiPanelSinkronisasi();
